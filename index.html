@@ -539,16 +539,28 @@
 
         async function loadFirebaseConfig() {
             const protocol = window.location.protocol;
-            if (protocol !== 'http:' && protocol !== 'https:') {
-                return null;
+            if (protocol === 'http:' || protocol === 'https:') {
+                try {
+                    const mod = await import('./firebase-config.js');
+                    if (mod?.firebaseConfig) return mod.firebaseConfig;
+                } catch (err) {
+                    console.warn('Could not load ./firebase-config.js:', err);
+                }
             }
-            try {
-                const mod = await import('./firebase-config.js');
-                return mod.firebaseConfig || null;
-            } catch (err) {
-                console.warn('Could not load ./firebase-config.js:', err);
-                return null;
+
+            // Optional fallback for local/sandboxed previews where relative module imports fail
+            if (window.firebaseConfig && typeof window.firebaseConfig === 'object') {
+                return window.firebaseConfig;
             }
+            const inlineEl = document.getElementById('firebase-config-data');
+            if (inlineEl?.textContent) {
+                try {
+                    return JSON.parse(inlineEl.textContent);
+                } catch (err) {
+                    console.warn('Invalid inline firebase-config-data JSON:', err);
+                }
+            }
+            return null;
         }
 
         function isConfigValid(cfg) {
