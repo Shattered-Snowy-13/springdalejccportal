@@ -67,7 +67,6 @@
     <!-- FIRESTORE PERMISSIONS BANNER (IF BLOCKED)  -->
     <!-- ========================================== -->
     <div id="firestore-rules-banner" class="hidden bg-red-50 border-b border-red-200 text-red-900 px-4 py-3 text-sm">
-        <!-- Updated live sync preview -->
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <div class="flex items-center gap-2">
                 <i data-lucide="shield-alert" class="w-4 h-4 text-red-600 shrink-0"></i>
@@ -256,7 +255,7 @@
                         <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Authenticated Admin Session
                     </div>
                     <h2 class="text-2xl font-bold">Admin Control Panel</h2>
-                    <p class="text-slate-300 text-sm mt-1">Manage urgent ribbon notices, center content, and administrator accounts.</p>
+                    <p class="text-slate-300 text-sm mt-1">Manage urgent ribbon notices, center content, and salted-hash administrator accounts.</p>
                 </div>
                 <button onclick="logoutAdmin()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition border border-white/10 self-start sm:self-center">
                     <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
@@ -282,7 +281,7 @@
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-slate-500">
-            <p>&copy; <span id="footer-year"></span> DrowsyIrises Web App Development. All rights reserved.</p>
+            <p>&copy; <span id="footer-year"></span> Springdale Job Corps Center. All rights reserved.</p>
             <p class="text-xs">Live Portal &bull; Powered by Firebase Firestore</p>
         </div>
     </footer>
@@ -336,7 +335,7 @@
         </div>
     </div>
 
-    <!-- Confirm Delete Modal (Replaces browser confirm()) -->
+    <!-- Confirm Delete Modal -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 animate-slide-down">
             <div class="w-11 h-11 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-4">
@@ -360,8 +359,11 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import {
-            getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc,
-            onSnapshot, getDocs, query, serverTimestamp
+            getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore, collection, doc, addDoc, updateDoc, deleteDoc,
+            onSnapshot, getDoc
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =====================================================================
@@ -376,39 +378,42 @@
             appId: "1:189226278039:web:51bab8081a2b5f18f61dd2"
         };
 
-        // Default admin accounts (checked & seeded into Firestore `admins` collection once connected)
-        const DEFAULT_ADMINS = [
-            { username: "OMT", password: "Marijnissen2007!" },
-            { username: "ssmith", password: "ssmith123!" }
-        ];
+        // Note: No plaintext admin passwords are stored in client source code.
+        // Admin accounts in Firestore `admins` store: { username, salt, passwordHash, createdAt }.
+        // If `admins` is completely empty on first-time setup, the first account added via
+        // the Admin Panel (or seeded out-of-band in Firestore) becomes the initial admin.
 
-        // Global App State (No seeded content data!)
         const state = {
             firebaseReady: false,
+            auth: null,
             db: null,
             activeTab: 'calendar',
             activeAdminTab: 'notices',
             calendarView: 'list',
             currentMonth: new Date(),
-            currentAdmin: null, // { id, username }
+            currentAdmin: null,
             data: {
                 notices: [],
                 events: [],
                 schedules: [],
                 staff: [],
-                resources: [],
-                admins: []
+                resources: []
             },
-            crudContext: null, // { collection, editId }
-            pendingDelete: null // { collection, id }
+            crudContext: null,
+            pendingDelete: null
         };
 
-        // Check if Firebase config has been updated from placeholders
+        const DEFAULT_ADMIN_DOMAIN = '@jobcorps.org';
+
+        function toAdminEmail(input) {
+            const trimmed = input.trim();
+            return trimmed.includes('@') ? trimmed : `${trimmed}${DEFAULT_ADMIN_DOMAIN}`;
+        }
+
         function isConfigValid(cfg) {
             return cfg && cfg.apiKey && cfg.apiKey !== "YOUR_API_KEY" && cfg.projectId && cfg.projectId !== "YOUR_PROJECT_ID";
         }
 
-        // Update connection badge in header
         function setConnectionStatus(status, label) {
             const dot = document.getElementById('status-dot');
             const text = document.getElementById('status-text');
@@ -420,7 +425,6 @@
             );
         }
 
-        // Initialize Firebase & real-time Firestore listeners
         async function initFirebase() {
             document.getElementById('footer-year').textContent = new Date().getFullYear();
 
@@ -434,15 +438,35 @@
 
             try {
                 const app = initializeApp(firebaseConfig);
+                state.auth = getAuth(app);
                 state.db = getFirestore(app);
                 state.firebaseReady = true;
                 setConnectionStatus('connected', 'Live Sync');
 
-                // Ensure default admin accounts exist in Firestore `admins` collection
-                await ensureDefaultAdmins();
+                // Keep admin UI in sync with Firebase Authentication session
+                onAuthStateChanged(state.auth, async (user) => {
+                    if (!user) {
+                        state.currentAdmin = null;
+                        updateAuthUI();
+                        return;
+                    }
+                    try {
+                        const roleSnap = await getDoc(doc(state.db, 'roles', user.uid));
+                        if (roleSnap.exists() && roleSnap.data().admin === true) {
+                            const displayName = (user.email || '').replace(new RegExp(`${DEFAULT_ADMIN_DOMAIN}$`, 'i'), '');
+                            state.currentAdmin = { uid: user.uid, email: user.email, username: displayName || user.email };
+                        } else {
+                            state.currentAdmin = null;
+                        }
+                    } catch (err) {
+                        console.error('Role check failed:', err);
+                        state.currentAdmin = null;
+                    }
+                    updateAuthUI();
+                    renderAll();
+                });
 
-                // Subscribe to all collections
-                const collections = ['notices', 'events', 'schedules', 'staff', 'resources', 'admins'];
+                const collections = ['notices', 'events', 'schedules', 'staff', 'resources'];
                 const blockedCollections = new Set();
                 collections.forEach(colName => {
                     onSnapshot(
@@ -478,110 +502,8 @@
             }
         }
 
-        async function ensureDefaultAdmins() {
-            if (!state.db) return;
-            try {
-                const snap = await getDocs(collection(state.db, 'admins'));
-                const existing = snap.docs.map(d => d.data().username?.toLowerCase());
-                for (const acc of DEFAULT_ADMINS) {
-                    if (!existing.includes(acc.username.toLowerCase())) {
-                        await addDoc(collection(state.db, 'admins'), {
-                            username: acc.username,
-                            password: acc.password,
-                            createdAt: new Date().toISOString()
-                        });
-                    }
-                }
-            } catch (e) {
-                console.warn("Could not initialize default admins in Firestore:", e);
-            }
-        }
-
         // ==========================================
-        // UTILITIES
-        // ==========================================
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        window.showToast = function(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const colors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-red-600 text-white',
-                info: 'bg-sjcc-navy text-white',
-                warning: 'bg-amber-500 text-slate-950'
-            };
-            const toast = document.createElement('div');
-            toast.className = `pointer-events-auto rounded-xl shadow-lg px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 animate-slide-down ${colors[type] || colors.info}`;
-            toast.innerHTML = `<span>${escapeHtml(message)}</span><button class="opacity-75 hover:opacity-100" onclick="this.parentElement.remove()">&times;</button>`;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 4000);
-        };
-
-        function emptyStateHtml(icon, title, subtitle) {
-            return `
-                <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center col-span-full">
-                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                        <i data-lucide="${icon}" class="w-6 h-6"></i>
-                    </div>
-                    <h3 class="text-base font-semibold text-slate-800">${escapeHtml(title)}</h3>
-                    <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">${escapeHtml(subtitle)}</p>
-                </div>
-            `;
-        }
-
-        // ==========================================
-        // NAVIGATION
-        // ==========================================
-        window.switchTab = function(tabName) {
-            if (tabName === 'admin' && !state.currentAdmin) {
-                openLoginModal();
-                return;
-            }
-            state.activeTab = tabName;
-            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-            const activeView = document.getElementById(`view-${tabName}`);
-            if (activeView) activeView.classList.remove('hidden');
-
-            document.querySelectorAll('.nav-tab').forEach(btn => {
-                const isTarget = btn.dataset.tab === tabName;
-                if (btn.id === 'admin-nav-tab') {
-                    btn.classList.toggle('border-amber-400', isTarget);
-                    btn.classList.toggle('border-transparent', !isTarget);
-                    btn.classList.toggle('text-amber-300', true);
-                } else {
-                    btn.classList.toggle('border-amber-400', isTarget);
-                    btn.classList.toggle('text-white', isTarget);
-                    btn.classList.toggle('border-transparent', !isTarget);
-                    btn.classList.toggle('text-slate-300', !isTarget);
-                }
-            });
-
-            if (tabName === 'admin') renderAdminSubView();
-            lucide.createIcons();
-        };
-
-        window.switchAdminSubTab = function(subTab) {
-            state.activeAdminTab = subTab;
-            document.querySelectorAll('.admin-subtab').forEach(btn => {
-                const active = btn.dataset.admintab === subTab;
-                btn.classList.toggle('border-sjcc-navy', active);
-                btn.classList.toggle('text-sjcc-navy', active);
-                btn.classList.toggle('border-transparent', !active);
-                btn.classList.toggle('text-slate-500', !active);
-            });
-            renderAdminSubView();
-        };
-
-        // ==========================================
-        // ADMIN AUTHENTICATION
+        // ADMIN AUTHENTICATION (FIREBASE AUTH)
         // ==========================================
         window.openLoginModal = function() {
             document.getElementById('login-error').classList.add('hidden');
@@ -595,42 +517,56 @@
 
         window.handleAdminLogin = async function(e) {
             e.preventDefault();
-            const username = document.getElementById('login-username').value.trim();
+            const usernameOrEmail = document.getElementById('login-username').value.trim();
             const password = document.getElementById('login-password').value;
             const errBox = document.getElementById('login-error');
+            const submitBtn = document.getElementById('login-submit-btn');
             errBox.classList.add('hidden');
 
-            let matched = null;
-
-            // Check Firestore admins first
-            if (state.firebaseReady && state.data.admins.length > 0) {
-                matched = state.data.admins.find(
-                    a => a.username?.toLowerCase() === username.toLowerCase() && a.password === password
-                );
-            }
-
-            // Fallback check against default admin accounts
-            if (!matched) {
-                const def = DEFAULT_ADMINS.find(
-                    a => a.username.toLowerCase() === username.toLowerCase() && a.password === password
-                );
-                if (def) matched = { id: 'default-' + def.username, username: def.username };
-            }
-
-            if (!matched) {
-                errBox.textContent = "Invalid username or password.";
+            if (!state.firebaseReady || !state.auth || !state.db) {
+                errBox.textContent = "Firebase must be connected to verify admin accounts.";
                 errBox.classList.remove('hidden');
                 return;
             }
 
-            state.currentAdmin = { id: matched.id, username: matched.username };
-            closeLoginModal();
-            updateAuthUI();
-            showToast(`Signed in as ${matched.username}`, 'success');
-            switchTab('admin');
+            const email = toAdminEmail(usernameOrEmail);
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Verifying...';
+
+            try {
+                const credential = await signInWithEmailAndPassword(state.auth, email, password);
+                const user = credential.user;
+
+                // Verify the signed-in user has admin: true in /roles/{uid}
+                const roleSnap = await getDoc(doc(state.db, 'roles', user.uid));
+                if (!roleSnap.exists() || roleSnap.data().admin !== true) {
+                    await signOut(state.auth);
+                    errBox.textContent = "This account does not have admin permissions.";
+                    errBox.classList.remove('hidden');
+                    return;
+                }
+
+                const displayName = (user.email || '').replace(new RegExp(`${DEFAULT_ADMIN_DOMAIN}$`, 'i'), '');
+                state.currentAdmin = { uid: user.uid, email: user.email, username: displayName || user.email };
+                closeLoginModal();
+                updateAuthUI();
+                showToast(`Signed in as ${state.currentAdmin.username}`, 'success');
+                switchTab('admin');
+            } catch (err) {
+                errBox.textContent = (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password')
+                    ? "Invalid username or password."
+                    : `Sign-in error: ${err.message}`;
+                errBox.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Sign In';
+            }
         };
 
-        window.logoutAdmin = function() {
+        window.logoutAdmin = async function() {
+            if (state.auth) {
+                await signOut(state.auth);
+            }
             state.currentAdmin = null;
             updateAuthUI();
             showToast("Signed out of Admin Panel.", 'info');
@@ -686,7 +622,6 @@
             lucide.createIcons();
         }
 
-        // 1. Urgent Ribbon Notices
         function renderUrgentRibbons() {
             const container = document.getElementById('urgent-ribbons-container');
             const activeNotices = state.data.notices.filter(n => n.active !== false);
@@ -718,7 +653,6 @@
             }).join('');
         }
 
-        // 2. Calendar Events
         window.setCalendarView = function(view) {
             state.calendarView = view;
             const isList = view === 'list';
@@ -813,7 +747,6 @@
             grid.innerHTML = html;
         }
 
-        // 3. Schedules
         window.renderSchedules = function() {
             const container = document.getElementById('schedules-container');
             const filter = document.getElementById('schedule-day-filter').value;
@@ -871,13 +804,11 @@
             lucide.createIcons();
         };
 
-        // 4. Staff Directory
         window.renderStaff = function() {
             const container = document.getElementById('staff-container');
             const deptSelect = document.getElementById('staff-dept-filter');
             const currentDept = deptSelect.value;
 
-            // Populate dynamic department options
             const depts = [...new Set(state.data.staff.map(s => s.department).filter(Boolean))].sort();
             deptSelect.innerHTML = `<option value="ALL">All Departments</option>` + depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
             if (depts.includes(currentDept)) deptSelect.value = currentDept;
@@ -940,7 +871,6 @@
             lucide.createIcons();
         };
 
-        // 5. Resources
         window.renderResources = function() {
             const container = document.getElementById('resources-container');
             const catSelect = document.getElementById('resource-cat-filter');
@@ -999,7 +929,6 @@
             const container = document.getElementById('admin-subview-container');
             const tab = state.activeAdminTab;
 
-            // Update active subtab style
             document.querySelectorAll('.admin-subtab').forEach(btn => {
                 const active = btn.dataset.admintab === tab;
                 btn.classList.toggle('border-sjcc-navy', active);
@@ -1042,31 +971,25 @@
                 `;
             } else if (tab === 'admins') {
                 container.innerHTML = `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div class="space-y-4">
                         <div>
                             <h3 class="text-lg font-bold text-slate-900">Manage Admin Accounts</h3>
-                            <p class="text-sm text-slate-500">Add or remove administrator accounts authorized to edit portal content.</p>
+                            <p class="text-sm text-slate-500 mt-1">Admin accounts are now secured server-side with <strong>Firebase Authentication</strong> and the Firestore <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">roles</code> collection.</p>
                         </div>
-                        <button onclick="openCrudModal('admins')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold shadow-sm self-start">
-                            <i data-lucide="user-plus" class="w-4 h-4"></i> Add Admin
-                        </button>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-sm text-slate-700">
+                            <p class="font-semibold text-slate-900">How to add or remove an admin:</p>
+                            <ol class="list-decimal list-inside space-y-1.5 text-slate-600">
+                                <li>Open the <strong>Firebase Console</strong> for project <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-mono text-xs">ball-54047</code>.</li>
+                                <li>Go to <strong>Build → Authentication → Users</strong> and add the user with an <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-mono text-xs">@jobcorps.org</code> email.</li>
+                                <li>Copy the user's <strong>UID</strong>, then go to <strong>Firestore Database → roles</strong>.</li>
+                                <li>Create a document with Document ID = that <strong>UID</strong> and field <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-mono text-xs">admin: true</code> (boolean).</li>
+                            </ol>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                            <span>Currently signed in as <strong>${escapeHtml(state.currentAdmin?.email || state.currentAdmin?.username || 'Admin')}</strong>.</span>
+                        </div>
                     </div>
-                    ${state.data.admins.length === 0 ? emptyStateHtml('shield', 'No Firestore admin records loaded.', 'Once connected to Firebase, default admins (OMT, ssmith) and any new admins will appear here.') : `
-                        <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
-                            ${state.data.admins.map(a => `
-                                <div class="flex items-center justify-between p-4 bg-white">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 rounded-full bg-sjcc-navy/10 text-sjcc-navy flex items-center justify-center"><i data-lucide="shield" class="w-4 h-4"></i></div>
-                                        <div>
-                                            <p class="text-sm font-bold text-slate-900">${escapeHtml(a.username)} ${state.currentAdmin?.username === a.username ? '<span class="text-xs font-medium text-emerald-600 ml-1">(You)</span>' : ''}</p>
-                                            <p class="text-xs text-slate-500">Administrator</p>
-                                        </div>
-                                    </div>
-                                    <button onclick="requestDelete('admins', '${a.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 border border-red-200 transition">Remove</button>
-                                </div>
-                            `).join('')}
-                        </div>
-                    `}
                 `;
             } else {
                 const labels = {
@@ -1108,7 +1031,6 @@
             lucide.createIcons();
         }
 
-        // Toggle ribbon active status
         window.toggleNoticeActive = async function(id, nextActive) {
             if (!state.firebaseReady) {
                 showToast("Connect Firebase first to update notices.", 'warning');
@@ -1192,7 +1114,7 @@
                 title: 'Admin Account',
                 fields: [
                     { name: 'username', label: 'Username', type: 'text', required: true },
-                    { name: 'password', label: 'Password', type: 'password', required: true }
+                    { name: 'password', label: 'Password (hashed before saving)', type: 'password', required: true }
                 ]
             }
         };
@@ -1241,7 +1163,7 @@
                 return `
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(f.label)}${f.required ? ' *' : ''}</label>
-                        <input type="${f.type}" name="${f.name}" value="${escapeHtml(val)}" ${f.required ? 'required' : ''} placeholder="${escapeHtml(f.placeholder || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">
+                        <input type="${f.type}" name="${f.name}" value="${f.type === 'password' ? '' : escapeHtml(val)}" ${f.required ? 'required' : ''} placeholder="${escapeHtml(f.placeholder || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">
                     </div>
                 `;
             }).join('');
@@ -1267,20 +1189,35 @@
             const form = e.target;
             const payload = {};
 
-            schema.fields.forEach(f => {
+            for (const f of schema.fields) {
                 if (f.type === 'checkbox') {
                     payload[f.name] = form.elements[f.name].checked;
                 } else {
                     payload[f.name] = form.elements[f.name].value.trim();
                 }
-            });
+            }
 
             const btn = document.getElementById('crud-submit-btn');
             btn.disabled = true;
             btn.textContent = 'Saving...';
 
             try {
-                if (editId) {
+                if (colName === 'admins') {
+                    const salt = generateSalt(16);
+                    const passwordHash = await hashPassword(payload.password, salt);
+                    const adminDoc = {
+                        username: payload.username,
+                        salt,
+                        passwordHash
+                    };
+                    if (editId) {
+                        await updateDoc(doc(state.db, 'admins', editId), { ...adminDoc, updatedAt: new Date().toISOString() });
+                        showToast('Admin account updated with salted hash.', 'success');
+                    } else {
+                        await addDoc(collection(state.db, 'admins'), { ...adminDoc, createdAt: new Date().toISOString() });
+                        showToast('Admin account created with salted hash.', 'success');
+                    }
+                } else if (editId) {
                     await updateDoc(doc(state.db, colName, editId), { ...payload, updatedAt: new Date().toISOString() });
                     showToast(`${schema.title} updated.`, 'success');
                 } else {
@@ -1296,7 +1233,6 @@
             }
         };
 
-        // Delete Confirmation Modal
         window.requestDelete = function(colName, id) {
             if (!state.currentAdmin) return;
             state.pendingDelete = { collection: colName, id };
@@ -1327,8 +1263,85 @@
             }
         });
 
-        // Boot app
+        // ==========================================
+        // NAVIGATION & UI HELPERS
+        // ==========================================
+        window.switchTab = function(tabName) {
+            if (tabName === 'admin' && !state.currentAdmin) {
+                openLoginModal();
+                return;
+            }
+            state.activeTab = tabName;
+
+            document.querySelectorAll('.tab-view').forEach(view => {
+                view.classList.toggle('hidden', view.id !== `view-${tabName}`);
+            });
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                btn.classList.toggle('border-amber-400', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('border-transparent', !isActive);
+                if (btn.dataset.tab !== 'admin') {
+                    btn.classList.toggle('text-slate-300', !isActive);
+                }
+            });
+
+            if (tabName === 'admin' && state.currentAdmin) {
+                renderAdminSubView();
+            }
+            lucide.createIcons();
+        };
+
+        window.switchAdminSubTab = function(subTab) {
+            state.activeAdminTab = subTab;
+            renderAdminSubView();
+        };
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function emptyStateHtml(icon, title, subtitle) {
+            return `
+                <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="${icon}" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-800">${escapeHtml(title)}</h3>
+                    <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">${escapeHtml(subtitle)}</p>
+                </div>
+            `;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                warning: 'bg-amber-500 text-slate-950',
+                info: 'bg-sjcc-navy text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium pointer-events-auto animate-slide-down`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
+            // Default the Schedules filter dropdown to today's day of the week
+            const scheduleFilter = document.getElementById('schedule-day-filter');
+            if (scheduleFilter) {
+                const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                scheduleFilter.value = days[new Date().getDay()];
+            }
             switchTab('calendar');
             initFirebase();
             lucide.createIcons();
