@@ -439,7 +439,7 @@
 
         const DEFAULT_ADMIN_DOMAIN = '@jobcorps.org';
         const TRIMET_STORAGE_KEY = 'sjcc_trimet_routes_v2';
-        const TRIMET_DEFAULT_APP_ID = '0'; // Replace with a TriMet developer appId if rate-limited
+        const TRIMET_DEFAULT_APP_ID = '22C2586208995E04C817028EB';
 
         // Comprehensive TriMet catalog (buses, FX, MAX, Streetcar) for instant search
         const TRIMET_CATALOG = [
@@ -1239,6 +1239,24 @@
             return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         }
 
+        async function fetchTrimetJson(urls, label) {
+            let lastError = null;
+            for (const url of urls) {
+                try {
+                    const res = await fetch(url, { mode: 'cors' });
+                    if (!res.ok) {
+                        lastError = new Error(`${label} returned HTTP ${res.status}`);
+                        continue;
+                    }
+                    return await res.json();
+                } catch (err) {
+                    lastError = err;
+                }
+            }
+            const reason = lastError?.message || 'Network/CORS blocked';
+            throw new Error(`${reason} (TriMet API may require a developer appId or be blocked by CORS/network)`);
+        }
+
         async function fetchSuggestedTrimetStops() {
             const panel = document.getElementById('trimet-suggested-stops-panel');
             const listEl = document.getElementById('trimet-suggested-stops-list');
@@ -1251,10 +1269,12 @@
 
             try {
                 const { lat, lon } = state.trimetUserCoords;
-                const stopsUrl = `https://developer.trimet.org/ws/V1/stops?ll=${lon},${lat}&meters=1200&appId=${encodeURIComponent(TRIMET_DEFAULT_APP_ID)}&json=true`;
-                const stopsRes = await fetch(stopsUrl);
-                if (!stopsRes.ok) throw new Error(`Stops lookup failed (${stopsRes.status})`);
-                const stopsData = await stopsRes.json();
+                const appId = encodeURIComponent(TRIMET_DEFAULT_APP_ID);
+                const stopsUrls = [
+                    `https://developer.trimet.org/ws/V1/stops?ll=${lon},${lat}&meters=1200&appId=${appId}&json=true`,
+                    `https://maps.trimet.org/ws/V1/stops?ll=${lon},${lat}&meters=1200&appId=${appId}&json=true`
+                ];
+                const stopsData = await fetchTrimetJson(stopsUrls, 'Stops lookup');
                 const rawStops = stopsData?.resultSet?.location || [];
 
                 const ranked = rawStops
@@ -1365,10 +1385,12 @@
 
             try {
                 const { lat, lon } = state.trimetUserCoords;
-                const stopsUrl = `https://developer.trimet.org/ws/V1/stops?ll=${lon},${lat}&meters=1600&appId=${encodeURIComponent(TRIMET_DEFAULT_APP_ID)}&json=true`;
-                const stopsRes = await fetch(stopsUrl);
-                if (!stopsRes.ok) throw new Error(`TriMet stops request failed (${stopsRes.status})`);
-                const stopsData = await stopsRes.json();
+                const appId = encodeURIComponent(TRIMET_DEFAULT_APP_ID);
+                const stopsUrls = [
+                    `https://developer.trimet.org/ws/V1/stops?ll=${lon},${lat}&meters=1600&appId=${appId}&json=true`,
+                    `https://maps.trimet.org/ws/V1/stops?ll=${lon},${lat}&meters=1600&appId=${appId}&json=true`
+                ];
+                const stopsData = await fetchTrimetJson(stopsUrls, 'Stops lookup');
                 const allStops = stopsData?.resultSet?.location || [];
 
                 const locIdsToFetch = new Set();
@@ -1391,19 +1413,19 @@
 
                 if (locIdsToFetch.size > 0) {
                     const ids = Array.from(locIdsToFetch).join(',');
-                    const arrUrl = `https://developer.trimet.org/ws/V2/arrivals?locIDs=${encodeURIComponent(ids)}&appID=${encodeURIComponent(TRIMET_DEFAULT_APP_ID)}&json=true`;
-                    const arrRes = await fetch(arrUrl);
-                    if (arrRes.ok) {
-                        const arrData = await arrRes.json();
-                        const arrivals = arrData?.resultSet?.arrival || [];
-                        const grouped = {};
-                        arrivals.forEach((a) => {
-                            const key = String(a.locid);
-                            if (!grouped[key]) grouped[key] = [];
-                            grouped[key].push(a);
-                        });
-                        state.trimetArrivals = grouped;
-                    }
+                    const arrUrls = [
+                        `https://developer.trimet.org/ws/V2/arrivals?locIDs=${encodeURIComponent(ids)}&appID=${appId}&json=true`,
+                        `https://maps.trimet.org/ws/V2/arrivals?locIDs=${encodeURIComponent(ids)}&appID=${appId}&json=true`
+                    ];
+                    const arrData = await fetchTrimetJson(arrUrls, 'Arrivals lookup');
+                    const arrivals = arrData?.resultSet?.arrival || [];
+                    const grouped = {};
+                    arrivals.forEach((a) => {
+                        const key = String(a.locid);
+                        if (!grouped[key]) grouped[key] = [];
+                        grouped[key].push(a);
+                    });
+                    state.trimetArrivals = grouped;
                 }
                 if (noteEl) noteEl.classList.add('hidden');
             } catch (err) {
