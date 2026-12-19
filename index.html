@@ -57,7 +57,7 @@
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <div class="flex items-center gap-2">
                 <i data-lucide="database" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                <span><strong>Firebase not connected yet:</strong> Paste your Firebase project config into the <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs">firebaseConfig</code> block inside this file to enable live cloud sync.</span>
+                <span><strong>Firebase not connected yet:</strong> Check that <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs">firebase-config.js</code> is in the same folder as <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs">index.html</code> and served over <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs">http(s)://</code> (like GitHub Pages).</span>
             </div>
             <button onclick="document.getElementById('firebase-warning-banner').classList.add('hidden')" class="text-xs font-semibold text-amber-700 hover:text-amber-900 underline shrink-0">Dismiss</button>
         </div>
@@ -366,22 +366,8 @@
             onSnapshot, getDoc
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // =====================================================================
-        // FIREBASE CONFIGURATION
-        // =====================================================================
-        const firebaseConfig = {
-            apiKey: "AIzaSyB1alLSP4KAnWtKvEBKt-tQg-QG75n-AVs",
-            authDomain: "ball-54047.firebaseapp.com",
-            projectId: "ball-54047",
-            storageBucket: "ball-54047.firebasestorage.app",
-            messagingSenderId: "189226278039",
-            appId: "1:189226278039:web:51bab8081a2b5f18f61dd2"
-        };
-
         // Note: No plaintext admin passwords are stored in client source code.
-        // Admin accounts in Firestore `admins` store: { username, salt, passwordHash, createdAt }.
-        // If `admins` is completely empty on first-time setup, the first account added via
-        // the Admin Panel (or seeded out-of-band in Firestore) becomes the initial admin.
+        // Admin accounts are managed via Firebase Authentication + Firestore /roles/{uid}.
 
         const state = {
             firebaseReady: false,
@@ -425,9 +411,24 @@
             );
         }
 
+        async function loadFirebaseConfig() {
+            // Only attempt relative ES module import on http(s) origins (GitHub Pages, localhost, etc.)
+            if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
+                return null;
+            }
+            try {
+                const mod = await import('./firebase-config.js');
+                return mod.firebaseConfig || null;
+            } catch (err) {
+                console.warn('Could not load ./firebase-config.js:', err);
+                return null;
+            }
+        }
+
         async function initFirebase() {
             document.getElementById('footer-year').textContent = new Date().getFullYear();
 
+            const firebaseConfig = await loadFirebaseConfig();
             if (!isConfigValid(firebaseConfig)) {
                 state.firebaseReady = false;
                 setConnectionStatus('unconfigured', 'Config Needed');
@@ -1202,22 +1203,7 @@
             btn.textContent = 'Saving...';
 
             try {
-                if (colName === 'admins') {
-                    const salt = generateSalt(16);
-                    const passwordHash = await hashPassword(payload.password, salt);
-                    const adminDoc = {
-                        username: payload.username,
-                        salt,
-                        passwordHash
-                    };
-                    if (editId) {
-                        await updateDoc(doc(state.db, 'admins', editId), { ...adminDoc, updatedAt: new Date().toISOString() });
-                        showToast('Admin account updated with salted hash.', 'success');
-                    } else {
-                        await addDoc(collection(state.db, 'admins'), { ...adminDoc, createdAt: new Date().toISOString() });
-                        showToast('Admin account created with salted hash.', 'success');
-                    }
-                } else if (editId) {
+                if (editId) {
                     await updateDoc(doc(state.db, colName, editId), { ...payload, updatedAt: new Date().toISOString() });
                     showToast(`${schema.title} updated.`, 'success');
                 } else {
