@@ -1,780 +1,1338 @@
 <!DOCTYPE html>
-<html lang="en" class="">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Springdale Job Corps Center — Student Portal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['"Fraunces"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
-          },
-          colors: {
-            parchment: '#f7f5f0',
-            ruby: {
-              50: '#fff1f2',
-              100: '#ffe4e6',
-              200: '#fecdd3',
-              300: '#fda4af',
-              700: '#be123c',
-              800: '#9f1239',
-              900: '#881337',
-              950: '#4c0519'
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Springdale Job Corps Center | Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        sjcc: {
+                            navy: '#0f2942',
+                            navyDark: '#091b2c',
+                            blue: '#1d4ed8',
+                            gold: '#d97706',
+                            slate: '#f8fafc'
+                        }
+                    }
+                }
             }
-          }
         }
-      }
-    };
-  </script>
+    </script>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-down { animation: slideDown 0.25s ease-out forwards; }
+    </style>
 </head>
-<body class="bg-parchment dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans min-h-screen flex flex-col transition-colors duration-200">
-  <!-- Sticky Header + h-11 Notice Ribbon -->
-  <header class="sticky top-0 z-30 bg-white/95 dark:bg-stone-900/95 backdrop-blur border-b border-stone-200 dark:border-stone-800">
-    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 min-w-0">
-        <img src="https://raw.githubusercontent.com/Shattered-Snowy-13/springdalejccportal/main/images.png" alt="Springdale Job Corps Center" class="h-10 w-10 object-contain shrink-0 rounded-xl border border-stone-200 dark:border-stone-700 bg-white p-0.5" />
-        <div class="min-w-0">
-          <div class="font-display font-semibold text-sm sm:text-base truncate tracking-tight">Springdale Student Portal</div>
-          <div class="text-xs text-stone-500 dark:text-stone-400 truncate">Job Corps Center &middot; Field Guide &amp; Daily Utility</div>
-        </div>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="syncStatusPill" class="hidden sm:inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border border-stone-200 dark:border-stone-700 bg-parchment dark:bg-stone-800 text-stone-600 dark:text-stone-300">
-          <span id="syncDot" class="h-2 w-2 rounded-full bg-amber-500"></span>
-          <span id="syncStatusText">Connecting</span>
-        </span>
-        <button id="darkModeToggle" type="button" aria-label="Toggle dark mode" class="px-3 py-1.5 text-xs sm:text-sm rounded-full border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 font-medium">
-          Dark Mode
-        </button>
-        <span id="adminBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-ruby-100 dark:bg-ruby-950/60 text-ruby-800 dark:text-ruby-300 font-medium border border-ruby-200 dark:border-ruby-800">Admin</span>
-        <button id="authBtn" type="button" class="px-3.5 py-1.5 text-xs sm:text-sm rounded-full bg-ruby-800 hover:bg-ruby-900 text-white font-medium transition-colors">
-          Admin Login
-        </button>
-      </div>
-    </div>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- h-11 Notice Ribbon -->
-    <div class="h-11 bg-ruby-50 dark:bg-ruby-950/60 border-t border-ruby-200 dark:border-ruby-900/70 px-4 flex items-center justify-between gap-3">
-      <div class="max-w-7xl w-full mx-auto flex items-center justify-between gap-3">
-        <div id="noticeRibbon" class="text-xs sm:text-sm text-ruby-900 dark:text-ruby-200 font-medium truncate flex-1">
-          Loading campus notices...
-        </div>
-        <div id="ribbonAdminControls" class="hidden items-center gap-1.5 shrink-0">
-          <button id="ribbonAddBtn" type="button" class="px-2 py-0.5 text-[11px] rounded-md bg-ruby-800 text-white hover:bg-ruby-900">Add</button>
-          <button id="ribbonEditBtn" type="button" class="px-2 py-0.5 text-[11px] rounded-md border border-ruby-300 dark:border-ruby-700 bg-white dark:bg-stone-900 text-ruby-800 dark:text-ruby-200">Edit</button>
-          <button id="ribbonDelBtn" type="button" class="px-2 py-0.5 text-[11px] rounded-md border border-red-300 dark:border-red-800 bg-white dark:bg-stone-900 text-red-700 dark:text-red-300">Delete</button>
-        </div>
-      </div>
-    </div>
-  </header>
+    <!-- ========================================== -->
+    <!-- 1. URGENT RIBBON NOTICES BANNER (TOP)      -->
+    <!-- ========================================== -->
+    <div id="urgent-ribbons-container" class="w-full z-50"></div>
 
-  <!-- Toast / Status Banner -->
-  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3">
-    <span id="toastMessage"></span>
-    <button id="toastCloseBtn" type="button" class="text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 font-semibold">✕</button>
-  </div>
-
-  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
-    <!-- Hero / Today Welcome Banner -->
-    <section class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-5 sm:p-7 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-      <div class="space-y-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <p class="text-xs font-semibold text-ruby-800 dark:text-ruby-300 uppercase tracking-widest">Campus Field Guide</p>
-          <span class="text-xs px-2.5 py-0.5 rounded-full bg-parchment dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300">Troutdale, OR</span>
-        </div>
-        <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-tight">Welcome to Springdale</h1>
-        <p class="text-sm text-stone-600 dark:text-stone-400 max-w-2xl leading-relaxed">
-          Your daily itinerary for Career Technical Training (CTT), academics, campus events, student support resources, and the full 64-role staff directory.
-        </p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" data-nav="schedule" class="quick-nav px-4 py-2 rounded-full bg-ruby-800 text-white text-sm font-medium hover:bg-ruby-900">My Day</button>
-        <button type="button" data-nav="events" class="quick-nav px-4 py-2 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 text-sm font-medium hover:bg-stone-200 dark:hover:bg-stone-700">Events</button>
-        <button type="button" data-nav="resources" class="quick-nav px-4 py-2 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 text-sm font-medium hover:bg-stone-200 dark:hover:bg-stone-700">Support &amp; Resources</button>
-        <button type="button" data-nav="staff" class="quick-nav px-4 py-2 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 text-sm font-medium hover:bg-stone-200 dark:hover:bg-stone-700">Staff (<span id="statStaffInline">64</span>)</button>
-        <button type="button" data-nav="notices" class="quick-nav px-4 py-2 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 text-sm font-medium hover:bg-stone-200 dark:hover:bg-stone-700">Notices</button>
-      </div>
-    </section>
-
-    <!-- Admin-only Toolbar -->
-    <section id="adminToolbar" class="hidden bg-white dark:bg-stone-900 border border-ruby-200 dark:border-ruby-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="saveBatchBtn" type="button" class="px-3.5 py-1.5 text-sm rounded-xl bg-ruby-800 text-white hover:bg-ruby-900 font-medium">Save All Changes</button>
-        <button id="discardDirtyBtn" type="button" class="px-3.5 py-1.5 text-sm rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800">Discard Edits</button>
-        <button id="openNoticesModalBtn" type="button" class="px-3 py-1.5 text-sm rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800">Notices Manager</button>
-        <button id="openAdminsModalBtn" type="button" class="px-3 py-1.5 text-sm rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800">Admins Manager</button>
-        <button id="openCloudConfigBtn" type="button" class="px-3 py-1.5 text-sm rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800">Cloud Config</button>
-      </div>
-      <div id="diagStatus" class="text-xs text-stone-600 dark:text-stone-400 font-mono">Dirty: none | Max Doc: 0 B</div>
-    </section>
-
-    <!-- 2-Column Split Layout -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Main Column -->
-      <section class="lg:col-span-8 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
-        <!-- Tabs + Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 dark:border-stone-800 pb-3">
-          <nav class="flex flex-wrap gap-1.5" aria-label="Portal sections">
-            <button data-tab="schedule" class="tab-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-ruby-800 text-white">My Day</button>
-            <button data-tab="events" class="tab-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300">Events</button>
-            <button data-tab="staff" class="tab-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300">Staff</button>
-            <button data-tab="resources" class="tab-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300">Resources</button>
-            <button data-tab="notices" class="tab-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300">Notices</button>
-          </nav>
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="searchInput" type="search" placeholder="Search..." class="rounded-full border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-3.5 py-1.5 text-sm w-44 sm:w-52" />
-            <button id="viewToggleBtn" type="button" class="px-3 py-1.5 text-sm rounded-full border border-stone-300 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800">List View</button>
-            <button id="addEntryBtn" type="button" class="hidden px-3.5 py-1.5 text-sm rounded-full bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-medium">Add Entry</button>
-          </div>
-        </div>
-
-        <!-- Horizontal Department/Category Filter Rail -->
-        <div id="filterRail" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
-
-        <!-- Result Counter -->
-        <div class="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
-          <span id="resultCount">Showing 0 entries</span>
-          <button id="clearFiltersBtn" type="button" class="hidden text-ruby-800 dark:text-ruby-300 hover:underline font-medium">Clear filters</button>
-        </div>
-
-        <!-- Dynamic Feed -->
-        <div id="contentContainer"></div>
-      </section>
-
-      <!-- Sticky Inspector / Sidebar Column (Student Checklists removed) -->
-      <aside class="lg:col-span-4 lg:sticky lg:top-32 space-y-4">
-        <!-- Selected Item Inspector -->
-        <div id="inspectorCard" class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-5 shadow-sm space-y-2.5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-ruby-800 dark:text-ruby-300">Item Inspector</div>
-          <h2 id="inspectorTitle" class="font-display text-lg font-semibold">Select any item</h2>
-          <p id="inspectorMeta" class="text-xs text-stone-500 dark:text-stone-400">Click a schedule block, event, staff member, resource, or notice to inspect details here.</p>
-          <p id="inspectorBody" class="text-sm text-stone-700 dark:text-stone-300 leading-relaxed"></p>
-        </div>
-
-        <!-- Campus Snapshot -->
-        <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-5 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold">Campus Snapshot</h2>
-            <span id="snapshotBadge" class="text-xs text-stone-500 dark:text-stone-400">Synced</span>
-          </div>
-          <dl class="grid grid-cols-2 gap-2.5 text-sm">
-            <div class="rounded-2xl bg-parchment dark:bg-stone-800 p-3">
-              <dt class="text-xs text-stone-500 dark:text-stone-400">Day Blocks</dt>
-              <dd id="statSchedule" class="text-lg font-bold">0</dd>
+    <!-- ========================================== -->
+    <!-- FIREBASE NOT CONFIGURED NOTICE (IF NEEDED) -->
+    <!-- ========================================== -->
+    <div id="firebase-warning-banner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-sm">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <i data-lucide="database" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <span><strong>Firebase not connected yet:</strong> Paste your Firebase project config into the <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs">firebaseConfig</code> block inside this file to enable live cloud sync.</span>
             </div>
-            <div class="rounded-2xl bg-parchment dark:bg-stone-800 p-3">
-              <dt class="text-xs text-stone-500 dark:text-stone-400">Events</dt>
-              <dd id="statEvents" class="text-lg font-bold">0</dd>
-            </div>
-            <div class="rounded-2xl bg-parchment dark:bg-stone-800 p-3">
-              <dt class="text-xs text-stone-500 dark:text-stone-400">Staff</dt>
-              <dd id="statStaff" class="text-lg font-bold">0</dd>
-            </div>
-            <div class="rounded-2xl bg-parchment dark:bg-stone-800 p-3">
-              <dt class="text-xs text-stone-500 dark:text-stone-400">Active Notices</dt>
-              <dd id="statNotices" class="text-lg font-bold">0</dd>
-            </div>
-          </dl>
-          <div class="text-xs text-stone-500 dark:text-stone-400">Resources posted: <span id="statResources" class="font-semibold text-stone-800 dark:text-stone-200">0</span></div>
+            <button onclick="document.getElementById('firebase-warning-banner').classList.add('hidden')" class="text-xs font-semibold text-amber-700 hover:text-amber-900 underline shrink-0">Dismiss</button>
         </div>
-      </aside>
     </div>
-  </main>
 
-  <footer class="border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 py-5 px-4 text-xs text-stone-500 dark:text-stone-400">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <span>Springdale Job Corps Center &middot; Student Portal &amp; Field Guide</span>
-      <span>Updated 12/19/2026 &middot; Project <code class="font-mono">ball-54047</code></span>
-    </div>
-  </footer>
-
-  <!-- Modals -->
-  <dialog id="loginModal" class="rounded-3xl p-6 border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-2xl w-full max-w-sm backdrop:bg-stone-950/60">
-    <form id="loginForm" class="space-y-4">
-      <h2 class="text-base font-semibold">Admin Login</h2>
-      <label class="block text-sm">
-        <span class="text-stone-700 dark:text-stone-300">Username</span>
-        <input id="loginUsername" type="text" required autocomplete="username" class="mt-1 w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-3 py-2 text-sm" />
-      </label>
-      <label class="block text-sm">
-        <span class="text-stone-700 dark:text-stone-300">Password</span>
-        <input id="loginPassword" type="password" required autocomplete="current-password" class="mt-1 w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-3 py-2 text-sm" />
-      </label>
-      <p id="loginError" class="hidden text-xs text-red-600 dark:text-red-400"></p>
-      <div class="flex justify-end gap-2">
-        <button type="button" id="cancelLoginBtn" class="px-3 py-1.5 text-sm rounded-xl border border-stone-300 dark:border-stone-700">Cancel</button>
-        <button type="submit" class="px-4 py-1.5 text-sm rounded-xl bg-ruby-800 text-white hover:bg-ruby-900">Sign In</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog id="entryModal" class="rounded-3xl p-6 border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-2xl w-full max-w-md backdrop:bg-stone-950/60">
-    <form id="entryForm" class="space-y-3">
-      <h2 id="entryModalTitle" class="text-base font-semibold">Entry</h2>
-      <input id="entryId" type="hidden" />
-      <label class="block text-sm">
-        <span class="text-stone-700 dark:text-stone-300">Title / Name</span>
-        <input id="entryTitle" type="text" required class="mt-1 w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-3 py-2 text-sm" />
-      </label>
-      <label class="block text-sm">
-        <span class="text-stone-700 dark:text-stone-300">Time or Role / Department</span>
-        <input id="entryDept" type="text" placeholder="e.g. 08:00 AM / CTT" class="mt-1 w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-3 py-2 text-sm" />
-      </label>
-      <label class="block text-sm">
-        <span class="text-stone-700 dark:text-stone-300">Details</span>
-        <textarea id="entryBody" rows="3" class="mt-1 w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-3 py-2 text-sm"></textarea>
-      </label>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" id="cancelEntryBtn" class="px-3 py-1.5 text-sm rounded-xl border border-stone-300 dark:border-stone-700">Cancel</button>
-        <button type="submit" class="px-4 py-1.5 text-sm rounded-xl bg-ruby-800 text-white hover:bg-ruby-900">Save</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog id="noticesModal" class="rounded-3xl p-6 border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-2xl w-full max-w-2xl backdrop:bg-stone-950/60">
-    <div class="space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-semibold">Notices Manager</h2>
-        <button type="button" id="closeNoticesBtn" class="text-sm text-stone-500 hover:text-stone-800 dark:hover:text-stone-200">Close</button>
-      </div>
-      <form id="noticeForm" class="grid sm:grid-cols-3 gap-2">
-        <input id="noticeId" type="hidden" />
-        <input id="noticeTitle" type="text" required placeholder="Notice title" class="rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-3 py-2 text-sm" />
-        <input id="noticeBody" type="text" placeholder="Message" class="rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-3 py-2 text-sm" />
-        <button type="submit" class="rounded-xl bg-ruby-800 text-white px-3 py-2 text-sm hover:bg-ruby-900">Save Notice</button>
-      </form>
-      <div id="noticesList" class="divide-y divide-stone-200 dark:divide-stone-800 border border-stone-200 dark:border-stone-800 rounded-xl max-h-80 overflow-y-auto"></div>
-    </div>
-  </dialog>
-
-  <dialog id="adminsModal" class="rounded-3xl p-6 border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-2xl w-full max-w-lg backdrop:bg-stone-950/60">
-    <div class="space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-semibold">Admins Manager</h2>
-        <button type="button" id="closeAdminsBtn" class="text-sm text-stone-500 hover:text-stone-800 dark:hover:text-stone-200">Close</button>
-      </div>
-      <form id="adminCreateForm" class="grid sm:grid-cols-3 gap-2">
-        <input id="newAdminUser" type="text" required placeholder="Username" class="rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-3 py-2 text-sm" />
-        <input id="newAdminPass" type="password" required placeholder="Password" class="rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-3 py-2 text-sm" />
-        <button type="submit" class="rounded-xl bg-ruby-800 text-white px-3 py-2 text-sm hover:bg-ruby-900">Add Admin</button>
-      </form>
-      <div id="adminsList" class="divide-y divide-stone-200 dark:divide-stone-800 border border-stone-200 dark:border-stone-800 rounded-xl max-h-60 overflow-y-auto"></div>
-    </div>
-  </dialog>
-
-  <dialog id="cloudConfigModal" class="rounded-3xl p-6 border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-2xl w-full max-w-lg backdrop:bg-stone-950/60">
-    <div class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-semibold">Cloud Config</h2>
-        <button type="button" id="closeCloudConfigBtn" class="text-sm text-stone-500 hover:text-stone-800 dark:hover:text-stone-200">Close</button>
-      </div>
-      <pre id="cloudConfigText" class="bg-stone-950 text-stone-100 text-xs p-4 rounded-xl overflow-x-auto"></pre>
-    </div>
-  </dialog>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-    import { getFirestore, doc, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyB1alLSP4KAnWtKvEBKt-tQg-QG75n-AVs",
-      authDomain: "ball-54047.firebaseapp.com",
-      projectId: "ball-54047",
-      storageBucket: "ball-54047.firebasestorage.app",
-      messagingSenderId: "189226278039",
-      appId: "1:189226278039:web:51bab8081a2b5f18f61dd2"
-    };
-
-    const INITIAL_SCHEDULE = [
-      { id: "sch-1", title: "Morning Accountability & Breakfast", role: "06:30 – 07:45 AM", dept: "Residential", body: "Check in with dorm staff at North or South Hall and head to the dining hall." },
-      { id: "sch-2", title: "Morning Trade (CTT) / Academics", role: "08:00 – 11:30 AM", dept: "CTT", body: "Report to assigned shop bay with PPE or academic classroom. Sign out required tools." },
-      { id: "sch-3", title: "Lunch Break", role: "11:30 AM – 12:15 PM", dept: "Food Services", body: "Cafeteria open for all students; dietary accommodations available." },
-      { id: "sch-4", title: "Afternoon Trade (CTT) / CTS", role: "12:15 – 03:30 PM", dept: "Education", body: "Continue hands-on shop work, GED/HSD instruction, or Career Transition Services." },
-      { id: "sch-5", title: "Dinner & Recreation", role: "05:00 – 08:30 PM", dept: "Student Services", body: "Gym, rec center, and study tables open until evening accountability." }
-    ];
-
-    const INITIAL_EVENTS = [
-      { id: "evt-1", title: "Campus Town Hall", role: "Friday · 02:00 PM", dept: "Administration", body: "Monthly center updates, student recognition, and Q&A in the main auditorium." },
-      { id: "evt-2", title: "Resume & Interview Workshop", role: "Wednesday · 01:30 PM", dept: "CTS", body: "Bring your draft resume and trade certifications to the Career Center." },
-      { id: "evt-3", title: "Shop Safety & PPE Refresher", role: "Monday · 09:00 AM", dept: "Safety", body: "Required annual briefing for CTT trainees entering welding, electrical, and heavy equipment bays." }
-    ];
-
-    const INITIAL_RESOURCES = [
-      { id: "res-1", title: "Weekend Pass Request Form", role: "Student Services", dept: "Residential", body: "Submit by Thursday at 3:00 PM at North or South Hall; confirm accountability standing." },
-      { id: "res-2", title: "Health & Wellness Walk-In Hours", role: "Mon–Fri · 08:00 AM – 04:00 PM", dept: "Health", body: "Nurse station, TEAP support, and counseling appointments." },
-      { id: "res-3", title: "CTT Tool & PPE Checklist", role: "Trade Bays", dept: "CTT", body: "Wear safety glasses, steel-toe boots, and task-specific gloves; return signed-out tools before dismissal." },
-      { id: "res-4", title: "CTS Career & Transition Desk", role: "Career Center", dept: "CTS", body: "Resume reviews, employer referrals, housing planning, and alumni support." }
-    ];
-
-    const INITIAL_NOTICES = [
-      { id: "not-1", title: "Welcome to the Springdale Portal", body: "Check your daily trade schedule, campus events, and staff directory.", active: true, pinned: true },
-      { id: "not-2", title: "Weekend Pass Cutoff", body: "Pass requests close Thursday at 3:00 PM.", active: true, pinned: false }
-    ];
-
-    const INITIAL_STAFF = [
-      ["01", "Center Director", "Administration"], ["02", "Deputy Center Director", "Administration"],
-      ["03", "Business & Community Liaison", "Administration"], ["04", "Finance & Accounting Manager", "Finance"],
-      ["05", "Procurement Specialist", "Finance"], ["06", "Human Resources Coordinator", "Human Resources"],
-      ["07", "Safety & Security Officer", "Safety"], ["08", "Facilities Maintenance Supervisor", "Facilities"],
-      ["09", "Lead Campus Electrician", "Facilities"], ["10", "HVAC Technician", "Facilities"],
-      ["11", "Admissions Counselor", "Admissions"], ["12", "Admissions Recruiter", "Admissions"],
-      ["13", "Career Transition Specialist", "CTS"], ["14", "Work-Based Learning Coordinator", "CTS"],
-      ["15", "Academic Manager", "Education"], ["16", "Math Instructor", "Education"],
-      ["17", "Reading / ELA Instructor", "Education"], ["18", "GED / High School Diploma Instructor", "Education"],
-      ["19", "ESL Instructor", "Education"], ["20", "Special Education Specialist", "Education"],
-      ["21", "Career Technical Training Manager", "CTT"], ["22", "Carpentry Instructor", "CTT"],
-      ["23", "Electrical Trades Instructor", "CTT"], ["24", "Plumbing Instructor", "CTT"],
-      ["25", "Welding Instructor", "CTT"], ["26", "Automotive Technology Instructor", "CTT"],
-      ["27", "Culinary Arts Instructor", "CTT"], ["28", "Certified Nurse Aide (CNA) Instructor", "CTT"],
-      ["29", "Medical Assistant Instructor", "CTT"], ["30", "IT / Office Administration Instructor", "CTT"],
-      ["31", "Solar / Green Tech Instructor", "CTT"], ["32", "Heavy Equipment Instructor", "CTT"],
-      ["33", "Counseling Manager", "Counseling"], ["34", "Mental Health Consultant", "Counseling"],
-      ["35", "Substance Use Counselor", "Counseling"], ["36", "Disability Coordinator", "Counseling"],
-      ["37", "Health & Wellness Director", "Health"], ["38", "Lead Registered Nurse", "Health"],
-      ["39", "Staff Nurse (RN/LPN)", "Health"], ["40", "Dental Assistant", "Health"],
-      ["41", "TEAP Specialist", "Health"], ["42", "Residential Living Director", "Residential"],
-      ["43", "Dormitory Manager - North Hall", "Residential"], ["44", "Dormitory Manager - South Hall", "Residential"],
-      ["45", "Residential Advisor (Day)", "Residential"], ["46", "Residential Advisor (Evening)", "Residential"],
-      ["47", "Residential Advisor (Overnight)", "Residential"], ["48", "Recreation Coordinator", "Student Services"],
-      ["49", "Student Government Advisor", "Student Services"], ["50", "Clothing & Supply Specialist", "Student Services"],
-      ["51", "Food Services Director", "Food Services"], ["52", "Head Chef / Cook", "Food Services"],
-      ["53", "Cafeteria Lead", "Food Services"], ["54", "Registrar / Records Specialist", "Records"],
-      ["55", "IT Systems Administrator", "IT"], ["56", "Network Support Technician", "IT"],
-      ["57", "Compliance Officer", "Compliance"], ["58", "Quality Assurance Specialist", "Compliance"],
-      ["59", "Transportation Coordinator", "Operations"], ["60", "Fleet Driver", "Operations"],
-      ["61", "Mailroom & Receiving Clerk", "Operations"], ["62", "Parent / Family Liaison", "Student Services"],
-      ["63", "Job Developer", "CTS"], ["64", "Alumni Relations Coordinator", "CTS"]
-    ].map(([num, role, dept]) => ({
-      id: `staff-${num}`,
-      name: `Staff Member ${num}`,
-      role,
-      dept,
-      body: `${role} in ${dept}. Contact main reception or your advisor for office hours and extensions.`,
-      active: true
-    }));
-
-    const DOC_KEYS = ["schedule", "events", "staff", "resources", "notices", "admins"];
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    const state = {
-      activeTab: "schedule",
-      viewMode: "cards",
-      search: "",
-      dept: "",
-      darkMode: false,
-      isAdmin: false,
-      currentAdmin: null,
-      selectedItem: null,
-      syncState: "connecting",
-      dirty: new Set(),
-      revs: Object.fromEntries(DOC_KEYS.map(k => [k, 0])),
-      data: {
-        schedule: INITIAL_SCHEDULE,
-        events: INITIAL_EVENTS,
-        staff: INITIAL_STAFF,
-        resources: INITIAL_RESOURCES,
-        notices: INITIAL_NOTICES,
-        admins: []
-      },
-      backoffMs: 1000
-    };
-
-    let toastTimer = null;
-    function showToast(message) {
-      const banner = document.getElementById("toastBanner");
-      document.getElementById("toastMessage").textContent = message;
-      banner.classList.remove("hidden");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => banner.classList.add("hidden"), 4500);
-    }
-    document.getElementById("toastCloseBtn").addEventListener("click", () => document.getElementById("toastBanner").classList.add("hidden"));
-
-    function setSyncState(mode, label) {
-      state.syncState = mode;
-      const dot = document.getElementById("syncDot");
-      const text = document.getElementById("syncStatusText");
-      const badge = document.getElementById("snapshotBadge");
-      dot.className = "h-2 w-2 rounded-full " + (
-        mode === "live" ? "bg-emerald-500" : mode === "error" ? "bg-red-500" : "bg-amber-500"
-      );
-      text.textContent = label;
-      badge.textContent = mode === "live" ? "Live" : mode === "error" ? "Offline/Fallback" : "Syncing";
-    }
-
-    function setDarkMode(enabled) {
-      state.darkMode = Boolean(enabled);
-      document.documentElement.classList.toggle("dark", state.darkMode);
-      document.getElementById("darkModeToggle").textContent = state.darkMode ? "Light Mode" : "Dark Mode";
-    }
-
-    const docRef = (key) => doc(db, "artifacts", firebaseConfig.projectId, "public_data", key);
-    const byteSize = (obj) => new TextEncoder().encode(JSON.stringify(obj)).length;
-
-    function markDirty(key) {
-      state.dirty.add(key);
-      state.revs[key] = (state.revs[key] || 0) + 1;
-      updateDiagnostics();
-    }
-
-    function updateDiagnostics() {
-      let maxBytes = 0;
-      const overLimit = [];
-      for (const key of DOC_KEYS) {
-        const b = byteSize({ items: state.data[key], rev: state.revs[key] });
-        if (b > maxBytes) maxBytes = b;
-        if (b > 1_048_576) overLimit.push(`${key} (${b} B)`);
-      }
-      const dirtyStr = state.dirty.size ? [...state.dirty].join(", ") : "none";
-      const warn = overLimit.length ? ` | OVER 1 MiB: ${overLimit.join(", ")}` : "";
-      document.getElementById("diagStatus").textContent = `Dirty: ${dirtyStr} | Max Doc: ${maxBytes.toLocaleString()} B${warn}`;
-    }
-
-    function subscribeAll() {
-      DOC_KEYS.forEach((key) => {
-        const attach = () => onSnapshot(docRef(key), (snap) => {
-          state.backoffMs = 1000;
-          setSyncState("live", "Live");
-          if (snap.exists() && !state.dirty.has(key)) {
-            const payload = snap.data() || {};
-            if (Array.isArray(payload.items) && (payload.items.length > 0 || key !== "staff")) {
-              state.data[key] = payload.items;
-            }
-            state.revs[key] = Number(payload.rev || 0);
-            render();
-          }
-        }, (err) => {
-          console.error(`Snapshot error (${key}):`, err);
-          setSyncState("error", "Fallback");
-          setTimeout(attach, state.backoffMs);
-          state.backoffMs = Math.min(state.backoffMs * 2, 30000);
-        });
-        attach();
-      });
-    }
-
-    async function saveDirtyBatch() {
-      if (!state.dirty.size) {
-        showToast("No unsaved changes.");
-        return;
-      }
-      const batch = writeBatch(db);
-      const keys = [...state.dirty];
-      for (const key of keys) {
-        const payload = { items: state.data[key], rev: state.revs[key], updatedAt: serverTimestamp() };
-        if (byteSize(payload) > 1_048_576) {
-          showToast(`Cannot save ${key}: exceeds 1 MiB.`);
-          return;
-        }
-        batch.set(docRef(key), payload, { merge: true });
-      }
-      await Promise.race([batch.commit(), new Promise((_, rej) => setTimeout(() => rej(new Error("Timed out.")), 15000))]);
-      keys.forEach(k => state.dirty.delete(k));
-      updateDiagnostics();
-      showToast(`Saved: ${keys.join(", ")}`);
-    }
-
-    function getActiveNotice() {
-      const active = (state.data.notices || []).filter(n => n && n.active);
-      return active.find(n => n.pinned) || active[0] || null;
-    }
-
-    function getFilteredItems() {
-      const items = state.data[state.activeTab] || [];
-      const q = state.search.trim().toLowerCase();
-      return items.filter(item => {
-        if (!item) return false;
-        if (state.dept && (item.dept || "") !== state.dept) return false;
-        if (!q) return true;
-        return [item.title, item.name, item.role, item.dept, item.body].filter(Boolean).join(" ").toLowerCase().includes(q);
-      });
-    }
-
-    function renderFilterRail() {
-      const rail = document.getElementById("filterRail");
-      const depts = [...new Set((state.data[state.activeTab] || []).map(i => i?.dept).filter(Boolean))].sort();
-      const chips = ["", ...depts];
-      rail.innerHTML = chips.map(d => {
-        const active = state.dept === d;
-        return `<button type="button" data-chip="${d}" class="shrink-0 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
-          active
-            ? "bg-ruby-800 text-white border-ruby-800"
-            : "bg-parchment dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:border-ruby-300"
-        }">${d || "All"}</button>`;
-      }).join("");
-      rail.querySelectorAll("[data-chip]").forEach(btn => {
-        btn.addEventListener("click", () => { state.dept = btn.dataset.chip; render(); });
-      });
-    }
-
-    function updateInspector(item) {
-      state.selectedItem = item;
-      document.getElementById("inspectorTitle").textContent = item ? (item.title || item.name || "Entry") : "Select any item";
-      document.getElementById("inspectorMeta").textContent = item ? ([item.role, item.dept].filter(Boolean).join(" · ") || "Campus Entry") : "Click any item to inspect details.";
-      document.getElementById("inspectorBody").textContent = item?.body || "";
-    }
-
-    function render() {
-      const staffCount = (state.data.staff || []).length;
-      document.getElementById("statSchedule").textContent = (state.data.schedule || []).length;
-      document.getElementById("statEvents").textContent = (state.data.events || []).length;
-      document.getElementById("statStaff").textContent = staffCount;
-      document.getElementById("statStaffInline").textContent = staffCount;
-      document.getElementById("statResources").textContent = (state.data.resources || []).length;
-      const activeNotices = (state.data.notices || []).filter(n => n && n.active);
-      document.getElementById("statNotices").textContent = activeNotices.length;
-
-      const pinned = getActiveNotice();
-      document.getElementById("noticeRibbon").textContent = pinned
-        ? `${pinned.pinned ? "[PINNED] " : ""}${pinned.title}${pinned.body ? " — " + pinned.body : ""}`
-        : "No active campus notices.";
-
-      document.getElementById("adminBadge").classList.toggle("hidden", !state.isAdmin);
-      document.getElementById("adminToolbar").classList.toggle("hidden", !state.isAdmin);
-      document.getElementById("addEntryBtn").classList.toggle("hidden", !state.isAdmin);
-      document.getElementById("ribbonAdminControls").classList.toggle("hidden", !state.isAdmin);
-      document.getElementById("ribbonAdminControls").classList.toggle("flex", state.isAdmin);
-      document.getElementById("authBtn").textContent = state.isAdmin ? "Sign Out" : "Admin Login";
-      document.getElementById("viewToggleBtn").textContent = state.viewMode === "cards" ? "List View" : "Card View";
-
-      document.querySelectorAll(".tab-btn").forEach(b => {
-        b.className = b.dataset.tab === state.activeTab
-          ? "tab-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-ruby-800 text-white"
-          : "tab-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300";
-      });
-
-      renderFilterRail();
-      const items = getFilteredItems();
-      const hasFilter = Boolean(state.dept || state.search.trim());
-      document.getElementById("resultCount").textContent = `Showing ${items.length} ${items.length === 1 ? "entry" : "entries"}`;
-      document.getElementById("clearFiltersBtn").classList.toggle("hidden", !hasFilter);
-
-      const container = document.getElementById("contentContainer");
-
-      if (!items.length) {
-        container.innerHTML = `<p class="text-sm text-stone-500 dark:text-stone-400 py-8 text-center">No entries found.</p>`;
-      } else if (state.viewMode === "table") {
-        container.innerHTML = `<div class="divide-y divide-stone-100 dark:divide-stone-800">
-          ${items.map(item => `
-            <div data-select="${item.id}" class="py-3 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-parchment/60 dark:hover:bg-stone-800/50 px-2 rounded-xl">
-              <div class="min-w-0">
-                <div class="font-medium text-sm">${item.title || item.name || "Entry"}</div>
-                <div class="text-xs text-stone-500 dark:text-stone-400">${[item.role, item.dept].filter(Boolean).join(" · ")}</div>
-              </div>
-              ${state.isAdmin ? `<div class="flex gap-2 text-xs"><button data-edit="${item.id}" class="text-ruby-800 dark:text-ruby-300 hover:underline">Edit</button><button data-del="${item.id}" class="text-red-600 dark:text-red-400 hover:underline">Delete</button></div>` : ""}
+    <!-- ========================================== -->
+    <!-- FIRESTORE PERMISSIONS BANNER (IF BLOCKED)  -->
+    <!-- ========================================== -->
+    <div id="firestore-rules-banner" class="hidden bg-red-50 border-b border-red-200 text-red-900 px-4 py-3 text-sm">
+        <!-- Updated live sync preview -->
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-red-600 shrink-0"></i>
+                <span><strong>Firestore Permissions Blocked:</strong> Your Firebase database rules are denying access to <span id="blocked-collections" class="font-mono font-semibold"></span>. Update your Firestore Rules in the Firebase Console (project <code class="bg-red-100 px-1 py-0.5 rounded font-mono text-xs">ball-54047</code>) to allow read/write access.</span>
             </div>
-          `).join("")}
-        </div>`;
-      } else {
-        container.innerHTML = `<div class="space-y-3">
-          ${items.map(item => `
-            <article data-select="${item.id}" class="border border-stone-200 dark:border-stone-800 rounded-2xl p-4 bg-parchment/60 dark:bg-stone-800/60 hover:border-ruby-300 dark:hover:border-ruby-700 cursor-pointer transition-colors flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="h-2 w-2 rounded-full bg-ruby-700"></span>
-                  <h3 class="font-semibold text-sm">${item.title || item.name || "Entry"}</h3>
-                  ${item.dept ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-ruby-50 dark:bg-ruby-950/60 text-ruby-800 dark:text-ruby-300 border border-ruby-200 dark:border-ruby-800">${item.dept}</span>` : ""}
-                  ${item.pinned ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">Pinned</span>` : ""}
+            <button onclick="document.getElementById('firestore-rules-banner').classList.add('hidden')" class="text-xs font-semibold text-red-700 hover:text-red-900 underline shrink-0">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. HEADER & NAVIGATION                     -->
+    <!-- ========================================== -->
+    <header class="bg-sjcc-navy text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Logo / Brand -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('calendar')">
+                    <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="graduation-cap" class="w-6 h-6 text-amber-400"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base md:text-lg font-bold tracking-tight leading-tight">Springdale Job Corps Center</h1>
+                        <p class="text-xs text-slate-300 hidden sm:block">Student & Staff Information Portal</p>
+                    </div>
                 </div>
-                ${item.role ? `<p class="text-xs font-medium text-stone-600 dark:text-stone-400">${item.role}</p>` : ""}
-                ${item.body ? `<p class="text-xs text-stone-700 dark:text-stone-300 leading-relaxed">${item.body}</p>` : ""}
-              </div>
-              ${state.isAdmin ? `<div class="flex gap-2 text-xs shrink-0">
-                <button data-edit="${item.id}" class="px-2.5 py-1 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900">Edit</button>
-                <button data-del="${item.id}" class="px-2.5 py-1 rounded-lg border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 bg-white dark:bg-stone-900">Delete</button>
-              </div>` : ""}
-            </article>
-          `).join("")}
-        </div>`;
-      }
 
-      container.querySelectorAll("[data-select]").forEach(el => {
-        el.addEventListener("click", (e) => {
-          if (e.target.closest("button")) return;
-          const found = items.find(i => i.id === el.dataset.select);
-          if (found) updateInspector(found);
-        });
-      });
-      container.querySelectorAll("[data-edit]").forEach(btn => btn.addEventListener("click", () => openEntryModal(btn.dataset.edit)));
-      container.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", () => {
-        state.data[state.activeTab] = (state.data[state.activeTab] || []).filter(i => i.id !== btn.dataset.del);
-        markDirty(state.activeTab);
-        render();
-        showToast("Entry removed (unsaved).");
-      }));
+                <!-- Right Actions: Admin Login / Status -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <span id="connection-status" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white/10 text-slate-200">
+                        <span class="w-2 h-2 rounded-full bg-slate-400" id="status-dot"></span>
+                        <span id="status-text">Connecting...</span>
+                    </span>
 
-      renderNoticesManager();
-      renderAdminsManager();
-      updateDiagnostics();
-    }
+                    <div id="auth-actions">
+                        <button onclick="openLoginModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-sm">
+                            <i data-lucide="shield" class="w-4 h-4"></i>
+                            <span>Admin Login</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
 
-    function renderNoticesManager() {
-      const list = document.getElementById("noticesList");
-      const notices = state.data.notices || [];
-      list.innerHTML = notices.length ? notices.map(n => `
-        <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-          <div><div class="font-medium">${n.title} ${n.pinned ? '<span class="text-xs text-ruby-700 dark:text-ruby-300">[Pinned]</span>' : ""}</div><div class="text-xs text-stone-500 dark:text-stone-400">${n.body || ""}</div></div>
-          <div class="flex items-center gap-1.5 text-xs">
-            <button data-n-toggle="${n.id}" class="px-2 py-1 rounded border border-stone-300 dark:border-stone-700">${n.active ? "Active" : "Inactive"}</button>
-            <button data-n-pin="${n.id}" class="px-2 py-1 rounded border border-stone-300 dark:border-stone-700">${n.pinned ? "Unpin" : "Pin"}</button>
-            <button data-n-edit="${n.id}" class="px-2 py-1 rounded border border-stone-300 dark:border-stone-700">Edit</button>
-            <button data-n-del="${n.id}" class="px-2 py-1 rounded border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300">Delete</button>
-          </div>
+            <!-- Navigation Tabs -->
+            <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0 -mb-px" id="main-nav">
+                <button data-tab="calendar" onclick="switchTab('calendar')" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap">
+                    <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                    <span>Calendar Events</span>
+                </button>
+                <button data-tab="schedules" onclick="switchTab('schedules')" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <span>Schedules</span>
+                </button>
+                <button data-tab="staff" onclick="switchTab('staff')" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Staff Directory</span>
+                </button>
+                <button data-tab="resources" onclick="switchTab('resources')" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>Resources</span>
+                </button>
+                <button data-tab="admin" id="admin-nav-tab" onclick="switchTab('admin')" class="nav-tab hidden items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 text-amber-300 border-transparent hover:text-amber-200 transition whitespace-nowrap ml-auto">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span>Admin Panel</span>
+                </button>
+            </nav>
         </div>
-      `).join("") : `<div class="p-3 text-xs text-stone-500">No notices yet.</div>`;
-      list.querySelectorAll("[data-n-toggle]").forEach(b => b.addEventListener("click", () => { const n = notices.find(x => x.id === b.dataset.nToggle); if (n) { n.active = !n.active; markDirty("notices"); render(); } }));
-      list.querySelectorAll("[data-n-pin]").forEach(b => b.addEventListener("click", () => { const n = notices.find(x => x.id === b.dataset.nPin); if (n) { n.pinned = !n.pinned; markDirty("notices"); render(); } }));
-      list.querySelectorAll("[data-n-edit]").forEach(b => b.addEventListener("click", () => { const n = notices.find(x => x.id === b.dataset.nEdit); if (!n) return; document.getElementById("noticeId").value = n.id; document.getElementById("noticeTitle").value = n.title; document.getElementById("noticeBody").value = n.body || ""; }));
-      list.querySelectorAll("[data-n-del]").forEach(b => b.addEventListener("click", () => { state.data.notices = notices.filter(x => x.id !== b.dataset.nDel); markDirty("notices"); render(); }));
-    }
+    </header>
 
-    function renderAdminsManager() {
-      const list = document.getElementById("adminsList");
-      const admins = state.data.admins || [];
-      list.innerHTML = admins.length ? admins.map(a => `
-        <div class="p-3 flex items-center justify-between text-sm"><span class="font-medium">${a.username}</span><button data-a-del="${a.username}" class="text-xs text-red-600 dark:text-red-400 hover:underline">Remove</button></div>
-      `).join("") : `<div class="p-3 text-xs text-stone-500">No admin records in Firestore.</div>`;
-      list.querySelectorAll("[data-a-del]").forEach(b => b.addEventListener("click", () => { state.data.admins = admins.filter(a => a.username !== b.dataset.aDel); markDirty("admins"); render(); }));
-    }
+    <!-- ========================================== -->
+    <!-- 3. MAIN CONTENT AREA                       -->
+    <!-- ========================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
 
-    function openEntryModal(id = null) {
-      const existing = id ? (state.data[state.activeTab] || []).find(i => i.id === id) : null;
-      document.getElementById("entryModalTitle").textContent = existing ? "Edit Entry" : "Add Entry";
-      document.getElementById("entryId").value = existing ? existing.id : "";
-      document.getElementById("entryTitle").value = existing ? (existing.title || existing.name || "") : "";
-      document.getElementById("entryDept").value = existing ? ([existing.role, existing.dept].filter(Boolean).join(" / ")) : "";
-      document.getElementById("entryBody").value = existing ? (existing.body || "") : "";
-      document.getElementById("entryModal").showModal();
-    }
+        <!-- SECTION: CALENDAR EVENTS -->
+        <section id="view-calendar" class="tab-view space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Calendar Events</h2>
+                    <p class="text-sm text-slate-500 mt-1">Upcoming campus events, orientations, ceremonies, and important dates.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-slate-200/80 p-1">
+                        <button id="btn-view-list" onclick="setCalendarView('list')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">List</button>
+                        <button id="btn-view-month" onclick="setCalendarView('month')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Month</button>
+                    </div>
+                    <button onclick="openCrudModal('events')" class="admin-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition shadow-sm">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Event
+                    </button>
+                </div>
+            </div>
 
-    // Event bindings
-    document.getElementById("darkModeToggle").addEventListener("click", () => setDarkMode(!state.darkMode));
-    document.getElementById("authBtn").addEventListener("click", () => {
-      if (state.isAdmin) { state.isAdmin = false; state.currentAdmin = null; render(); showToast("Signed out of admin mode."); }
-      else { document.getElementById("loginForm").reset(); document.getElementById("loginError").classList.add("hidden"); document.getElementById("loginModal").showModal(); }
-    });
-    document.getElementById("cancelLoginBtn").addEventListener("click", () => document.getElementById("loginModal").close());
-    document.getElementById("loginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const username = document.getElementById("loginUsername").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const match = (state.data.admins || []).find(a => a && a.username === username && a.password === password);
-      if (!match) { const err = document.getElementById("loginError"); err.textContent = "Invalid credentials."; err.classList.remove("hidden"); return; }
-      state.isAdmin = true; state.currentAdmin = username; document.getElementById("loginModal").close(); render(); showToast(`Signed in as ${username}.`);
-    });
+            <!-- Calendar List View -->
+            <div id="calendar-list-container" class="space-y-4"></div>
 
-    document.getElementById("ribbonAddBtn").addEventListener("click", () => { document.getElementById("noticeForm").reset(); document.getElementById("noticeId").value = ""; document.getElementById("noticesModal").showModal(); });
-    document.getElementById("ribbonEditBtn").addEventListener("click", () => {
-      const n = getActiveNotice();
-      if (n) { document.getElementById("noticeId").value = n.id; document.getElementById("noticeTitle").value = n.title; document.getElementById("noticeBody").value = n.body || ""; }
-      document.getElementById("noticesModal").showModal();
-    });
-    document.getElementById("ribbonDelBtn").addEventListener("click", () => {
-      const n = getActiveNotice();
-      if (!n) return;
-      state.data.notices = (state.data.notices || []).filter(x => x.id !== n.id);
-      markDirty("notices");
-      render();
-      showToast("Notice deleted (unsaved).");
-    });
+            <!-- Calendar Month Grid View -->
+            <div id="calendar-month-container" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
+                    <button onclick="changeMonth(-1)" class="p-2 rounded-lg hover:bg-slate-200 transition"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+                    <h3 id="month-label" class="text-lg font-bold text-slate-900"></h3>
+                    <button onclick="changeMonth(1)" class="p-2 rounded-lg hover:bg-slate-200 transition"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+                </div>
+                <div class="grid grid-cols-7 bg-slate-100 text-center text-xs font-semibold text-slate-600 py-2.5 border-b border-slate-200">
+                    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                </div>
+                <div id="month-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-100"></div>
+            </div>
+        </section>
 
-    document.querySelectorAll(".quick-nav").forEach(btn => btn.addEventListener("click", () => { state.activeTab = btn.dataset.nav; state.dept = ""; render(); }));
-    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => { state.activeTab = btn.dataset.tab; state.dept = ""; render(); }));
-    document.getElementById("searchInput").addEventListener("input", (e) => { state.search = e.target.value; render(); });
-    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
-      state.dept = "";
-      state.search = "";
-      document.getElementById("searchInput").value = "";
-      render();
-    });
-    document.getElementById("viewToggleBtn").addEventListener("click", () => { state.viewMode = state.viewMode === "cards" ? "table" : "cards"; render(); });
-    document.getElementById("addEntryBtn").addEventListener("click", () => openEntryModal(null));
-    document.getElementById("cancelEntryBtn").addEventListener("click", () => document.getElementById("entryModal").close());
-    document.getElementById("entryForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const id = document.getElementById("entryId").value || `${state.activeTab}-${crypto.randomUUID()}`;
-      const title = document.getElementById("entryTitle").value.trim();
-      const rawDept = document.getElementById("entryDept").value.trim();
-      const [role, dept] = rawDept.includes("/") ? rawDept.split("/").map(s => s.trim()) : [rawDept, ""];
-      const body = document.getElementById("entryBody").value.trim();
-      const arr = state.data[state.activeTab] || [];
-      const idx = arr.findIndex(i => i.id === id);
-      const record = { id, title, name: title, role, dept, body, active: true };
-      if (idx >= 0) arr[idx] = { ...arr[idx], ...record }; else arr.push(record);
-      state.data[state.activeTab] = arr; markDirty(state.activeTab); document.getElementById("entryModal").close(); render(); showToast("Entry staged (unsaved).");
-    });
+        <!-- SECTION: SCHEDULES -->
+        <section id="view-schedules" class="tab-view hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Daily & Weekly Schedules</h2>
+                    <p class="text-sm text-slate-500 mt-1">Class periods, career training blocks, meals, and daily center routines.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="schedule-day-filter" onchange="renderSchedules()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">
+                        <option value="ALL">All Days</option>
+                        <option value="Monday - Friday">Monday - Friday</option>
+                        <option value="Monday">Monday</option>
+                        <option value="Tuesday">Tuesday</option>
+                        <option value="Wednesday">Wednesday</option>
+                        <option value="Thursday">Thursday</option>
+                        <option value="Friday">Friday</option>
+                        <option value="Saturday">Saturday</option>
+                        <option value="Sunday">Sunday</option>
+                    </select>
+                    <button onclick="openCrudModal('schedules')" class="admin-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition shadow-sm">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Block
+                    </button>
+                </div>
+            </div>
+            <div id="schedules-container" class="space-y-4"></div>
+        </section>
 
-    document.getElementById("openNoticesModalBtn").addEventListener("click", () => document.getElementById("noticesModal").showModal());
-    document.getElementById("closeNoticesBtn").addEventListener("click", () => document.getElementById("noticesModal").close());
-    document.getElementById("noticeForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const id = document.getElementById("noticeId").value || `notice-${crypto.randomUUID()}`;
-      const title = document.getElementById("noticeTitle").value.trim();
-      const body = document.getElementById("noticeBody").value.trim();
-      const arr = state.data.notices || [];
-      const idx = arr.findIndex(n => n.id === id);
-      if (idx >= 0) arr[idx] = { ...arr[idx], title, body }; else arr.unshift({ id, title, body, active: true, pinned: false });
-      state.data.notices = arr; document.getElementById("noticeForm").reset(); document.getElementById("noticeId").value = ""; markDirty("notices"); render(); showToast("Notice staged (unsaved).");
-    });
+        <!-- SECTION: STAFF DIRECTORY -->
+        <section id="view-staff" class="tab-view hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Staff Directory</h2>
+                    <p class="text-sm text-slate-500 mt-1">Find contact information for instructors, counselors, and center leadership.</p>
+                </div>
+                <button onclick="openCrudModal('staff')" class="admin-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition shadow-sm">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Add Staff
+                </button>
+            </div>
 
-    document.getElementById("openAdminsModalBtn").addEventListener("click", () => document.getElementById("adminsModal").showModal());
-    document.getElementById("closeAdminsBtn").addEventListener("click", () => document.getElementById("adminsModal").close());
-    document.getElementById("adminCreateForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const username = document.getElementById("newAdminUser").value.trim();
-      const password = document.getElementById("newAdminPass").value;
-      if (!username || !password) return;
-      const arr = state.data.admins || [];
-      const idx = arr.findIndex(a => a.username === username);
-      if (idx >= 0) arr[idx] = { username, password }; else arr.push({ username, password });
-      state.data.admins = arr; document.getElementById("adminCreateForm").reset(); markDirty("admins"); render(); showToast("Admin staged (unsaved).");
-    });
+            <!-- Search & Department Filter -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="staff-search" oninput="renderStaff()" placeholder="Search by name, role, email, or office..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">
+                </div>
+                <select id="staff-dept-filter" onchange="renderStaff()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none sm:w-56">
+                    <option value="ALL">All Departments</option>
+                </select>
+            </div>
 
-    document.getElementById("openCloudConfigBtn").addEventListener("click", () => {
-      if (!state.isAdmin) return;
-      document.getElementById("cloudConfigText").textContent = JSON.stringify({
-        projectId: firebaseConfig.projectId, authDomain: firebaseConfig.authDomain,
-        basePath: `artifacts/${firebaseConfig.projectId}/public_data/{docId}`, documents: DOC_KEYS
-      }, null, 2);
-      document.getElementById("cloudConfigModal").showModal();
-    });
-    document.getElementById("closeCloudConfigBtn").addEventListener("click", () => document.getElementById("cloudConfigModal").close());
-    document.getElementById("saveBatchBtn").addEventListener("click", () => saveDirtyBatch().catch(err => showToast(err.message)));
-    document.getElementById("discardDirtyBtn").addEventListener("click", () => {
-      if (!state.dirty.size) { showToast("Nothing to discard."); return; }
-      state.dirty.clear();
-      updateDiagnostics();
-      showToast("Cleared dirty flags; next Firestore snapshot will refresh.");
-    });
+            <div id="staff-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
 
-    window.__portal = {
-      state,
-      setDarkMode,
-      get darkMode() { return state.darkMode; },
-      markDirty,
-      saveDirtyBatch,
-      render
-    };
+        <!-- SECTION: RESOURCES -->
+        <section id="view-resources" class="tab-view hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Student & Staff Resources</h2>
+                    <p class="text-sm text-slate-500 mt-1">Important links, handbooks, forms, and support services.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="resource-cat-filter" onchange="renderResources()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">
+                        <option value="ALL">All Categories</option>
+                    </select>
+                    <button onclick="openCrudModal('resources')" class="admin-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition shadow-sm">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Resource
+                    </button>
+                </div>
+            </div>
+            <div id="resources-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
 
-    setSyncState("connecting", "Connecting");
-    render();
-    onAuthStateChanged(auth, (user) => {
-      if (user) subscribeAll();
-      else signInAnonymously(auth).catch(err => {
-        console.error("Anonymous auth error:", err);
-        setSyncState("error", "Fallback");
-      });
-    });
-  </script>
+        <!-- SECTION: ADMIN PANEL -->
+        <section id="view-admin" class="tab-view hidden space-y-6">
+            <div class="bg-sjcc-navy text-white rounded-2xl p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold mb-2">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Authenticated Admin Session
+                    </div>
+                    <h2 class="text-2xl font-bold">Admin Control Panel</h2>
+                    <p class="text-slate-300 text-sm mt-1">Manage urgent ribbon notices, center content, and administrator accounts.</p>
+                </div>
+                <button onclick="logoutAdmin()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition border border-white/10 self-start sm:self-center">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+                </button>
+            </div>
+
+            <!-- Admin Sub-Tabs -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-200 pb-px">
+                <button data-admintab="notices" onclick="switchAdminSubTab('notices')" class="admin-subtab px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">Urgent Ribbons</button>
+                <button data-admintab="events" onclick="switchAdminSubTab('events')" class="admin-subtab px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">Events</button>
+                <button data-admintab="schedules" onclick="switchAdminSubTab('schedules')" class="admin-subtab px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">Schedules</button>
+                <button data-admintab="staff" onclick="switchAdminSubTab('staff')" class="admin-subtab px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">Staff</button>
+                <button data-admintab="resources" onclick="switchAdminSubTab('resources')" class="admin-subtab px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">Resources</button>
+                <button data-admintab="admins" onclick="switchAdminSubTab('admins')" class="admin-subtab px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">Manage Admins</button>
+            </div>
+
+            <!-- Admin Panel Content Container -->
+            <div id="admin-subview-container" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6"></div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-slate-500">
+            <p>&copy; <span id="footer-year"></span> Springdale Job Corps Center. All rights reserved.</p>
+            <p class="text-xs">Live Portal &bull; Powered by Firebase Firestore</p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- 4. MODALS (LOGIN & CRUD)                   -->
+    <!-- ========================================== -->
+
+    <!-- Admin Login Modal -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-slide-down">
+            <div class="bg-sjcc-navy px-6 py-5 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="shield" class="w-5 h-5 text-amber-400"></i>
+                    <h3 class="text-lg font-bold">Admin Sign In</h3>
+                </div>
+                <button onclick="closeLoginModal()" class="text-slate-300 hover:text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="login-form" onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+                <div id="login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm"></div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Username</label>
+                    <input type="text" id="login-username" required autocomplete="username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none" placeholder="Enter admin username">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+                    <input type="password" id="login-password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none" placeholder="Enter password">
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+                    <button type="submit" id="login-submit-btn" class="px-5 py-2.5 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition shadow-sm">Sign In</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Generic CRUD Modal -->
+    <div id="crud-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-slide-down">
+            <div class="bg-sjcc-navy px-6 py-4 text-white flex items-center justify-between shrink-0">
+                <h3 id="crud-modal-title" class="text-lg font-bold">Add Item</h3>
+                <button onclick="closeCrudModal()" class="text-slate-300 hover:text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="crud-form" onsubmit="handleCrudSubmit(event)" class="p-6 space-y-4 overflow-y-auto flex-1">
+                <div id="crud-fields" class="space-y-4"></div>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeCrudModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+                    <button type="submit" id="crud-submit-btn" class="px-5 py-2.5 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition shadow-sm">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal (Replaces browser confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 animate-slide-down">
+            <div class="w-11 h-11 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Confirm Deletion</h3>
+            <p id="confirm-modal-message" class="text-sm text-slate-600 mt-1.5">Are you sure you want to delete this item? This action cannot be undone.</p>
+            <div class="mt-6 flex items-center justify-end gap-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+                <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition shadow-sm">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ========================================== -->
+    <!-- 5. APPLICATION LOGIC & FIREBASE            -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc,
+            onSnapshot, getDocs, query, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =====================================================================
+        // FIREBASE CONFIGURATION
+        // =====================================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyB1alLSP4KAnWtKvEBKt-tQg-QG75n-AVs",
+            authDomain: "ball-54047.firebaseapp.com",
+            projectId: "ball-54047",
+            storageBucket: "ball-54047.firebasestorage.app",
+            messagingSenderId: "189226278039",
+            appId: "1:189226278039:web:51bab8081a2b5f18f61dd2"
+        };
+
+        // Default admin accounts (checked & seeded into Firestore `admins` collection once connected)
+        const DEFAULT_ADMINS = [
+            { username: "OMT", password: "Marijnissen2007!" },
+            { username: "ssmith", password: "ssmith123!" }
+        ];
+
+        // Global App State (No seeded content data!)
+        const state = {
+            firebaseReady: false,
+            db: null,
+            activeTab: 'calendar',
+            activeAdminTab: 'notices',
+            calendarView: 'list',
+            currentMonth: new Date(),
+            currentAdmin: null, // { id, username }
+            data: {
+                notices: [],
+                events: [],
+                schedules: [],
+                staff: [],
+                resources: [],
+                admins: []
+            },
+            crudContext: null, // { collection, editId }
+            pendingDelete: null // { collection, id }
+        };
+
+        // Check if Firebase config has been updated from placeholders
+        function isConfigValid(cfg) {
+            return cfg && cfg.apiKey && cfg.apiKey !== "YOUR_API_KEY" && cfg.projectId && cfg.projectId !== "YOUR_PROJECT_ID";
+        }
+
+        // Update connection badge in header
+        function setConnectionStatus(status, label) {
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            if (!dot || !text) return;
+            text.textContent = label;
+            dot.className = 'w-2 h-2 rounded-full ' + (
+                status === 'connected' ? 'bg-emerald-400' :
+                status === 'unconfigured' ? 'bg-amber-400' : 'bg-red-400'
+            );
+        }
+
+        // Initialize Firebase & real-time Firestore listeners
+        async function initFirebase() {
+            document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+            if (!isConfigValid(firebaseConfig)) {
+                state.firebaseReady = false;
+                setConnectionStatus('unconfigured', 'Config Needed');
+                document.getElementById('firebase-warning-banner').classList.remove('hidden');
+                renderAll();
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                state.db = getFirestore(app);
+                state.firebaseReady = true;
+                setConnectionStatus('connected', 'Live Sync');
+
+                // Ensure default admin accounts exist in Firestore `admins` collection
+                await ensureDefaultAdmins();
+
+                // Subscribe to all collections
+                const collections = ['notices', 'events', 'schedules', 'staff', 'resources', 'admins'];
+                const blockedCollections = new Set();
+                collections.forEach(colName => {
+                    onSnapshot(
+                        collection(state.db, colName),
+                        (snapshot) => {
+                            state.data[colName] = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                            renderAll();
+                        },
+                        (error) => {
+                            console.error(`Firestore error on ${colName}:`, error);
+                            if (error.code === 'permission-denied') {
+                                blockedCollections.add(colName);
+                                const banner = document.getElementById('firestore-rules-banner');
+                                const listEl = document.getElementById('blocked-collections');
+                                if (banner && listEl) {
+                                    listEl.textContent = Array.from(blockedCollections).join(', ');
+                                    banner.classList.remove('hidden');
+                                }
+                                setConnectionStatus('error', 'Rules Blocked');
+                            } else {
+                                showToast(`Failed to sync ${colName}: ${error.message}`, 'error');
+                                setConnectionStatus('error', 'Sync Error');
+                            }
+                        }
+                    );
+                });
+            } catch (err) {
+                console.error("Firebase initialization failed:", err);
+                state.firebaseReady = false;
+                setConnectionStatus('error', 'Offline');
+                showToast("Could not connect to Firebase. Check your config.", 'error');
+                renderAll();
+            }
+        }
+
+        async function ensureDefaultAdmins() {
+            if (!state.db) return;
+            try {
+                const snap = await getDocs(collection(state.db, 'admins'));
+                const existing = snap.docs.map(d => d.data().username?.toLowerCase());
+                for (const acc of DEFAULT_ADMINS) {
+                    if (!existing.includes(acc.username.toLowerCase())) {
+                        await addDoc(collection(state.db, 'admins'), {
+                            username: acc.username,
+                            password: acc.password,
+                            createdAt: new Date().toISOString()
+                        });
+                    }
+                }
+            } catch (e) {
+                console.warn("Could not initialize default admins in Firestore:", e);
+            }
+        }
+
+        // ==========================================
+        // UTILITIES
+        // ==========================================
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        window.showToast = function(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-sjcc-navy text-white',
+                warning: 'bg-amber-500 text-slate-950'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto rounded-xl shadow-lg px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 animate-slide-down ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span><button class="opacity-75 hover:opacity-100" onclick="this.parentElement.remove()">&times;</button>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        };
+
+        function emptyStateHtml(icon, title, subtitle) {
+            return `
+                <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center col-span-full">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="${icon}" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-800">${escapeHtml(title)}</h3>
+                    <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">${escapeHtml(subtitle)}</p>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // NAVIGATION
+        // ==========================================
+        window.switchTab = function(tabName) {
+            if (tabName === 'admin' && !state.currentAdmin) {
+                openLoginModal();
+                return;
+            }
+            state.activeTab = tabName;
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            const activeView = document.getElementById(`view-${tabName}`);
+            if (activeView) activeView.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                const isTarget = btn.dataset.tab === tabName;
+                if (btn.id === 'admin-nav-tab') {
+                    btn.classList.toggle('border-amber-400', isTarget);
+                    btn.classList.toggle('border-transparent', !isTarget);
+                    btn.classList.toggle('text-amber-300', true);
+                } else {
+                    btn.classList.toggle('border-amber-400', isTarget);
+                    btn.classList.toggle('text-white', isTarget);
+                    btn.classList.toggle('border-transparent', !isTarget);
+                    btn.classList.toggle('text-slate-300', !isTarget);
+                }
+            });
+
+            if (tabName === 'admin') renderAdminSubView();
+            lucide.createIcons();
+        };
+
+        window.switchAdminSubTab = function(subTab) {
+            state.activeAdminTab = subTab;
+            document.querySelectorAll('.admin-subtab').forEach(btn => {
+                const active = btn.dataset.admintab === subTab;
+                btn.classList.toggle('border-sjcc-navy', active);
+                btn.classList.toggle('text-sjcc-navy', active);
+                btn.classList.toggle('border-transparent', !active);
+                btn.classList.toggle('text-slate-500', !active);
+            });
+            renderAdminSubView();
+        };
+
+        // ==========================================
+        // ADMIN AUTHENTICATION
+        // ==========================================
+        window.openLoginModal = function() {
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('login-form').reset();
+            document.getElementById('login-modal').classList.remove('hidden');
+        };
+
+        window.closeLoginModal = function() {
+            document.getElementById('login-modal').classList.add('hidden');
+        };
+
+        window.handleAdminLogin = async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errBox = document.getElementById('login-error');
+            errBox.classList.add('hidden');
+
+            let matched = null;
+
+            // Check Firestore admins first
+            if (state.firebaseReady && state.data.admins.length > 0) {
+                matched = state.data.admins.find(
+                    a => a.username?.toLowerCase() === username.toLowerCase() && a.password === password
+                );
+            }
+
+            // Fallback check against default admin accounts
+            if (!matched) {
+                const def = DEFAULT_ADMINS.find(
+                    a => a.username.toLowerCase() === username.toLowerCase() && a.password === password
+                );
+                if (def) matched = { id: 'default-' + def.username, username: def.username };
+            }
+
+            if (!matched) {
+                errBox.textContent = "Invalid username or password.";
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            state.currentAdmin = { id: matched.id, username: matched.username };
+            closeLoginModal();
+            updateAuthUI();
+            showToast(`Signed in as ${matched.username}`, 'success');
+            switchTab('admin');
+        };
+
+        window.logoutAdmin = function() {
+            state.currentAdmin = null;
+            updateAuthUI();
+            showToast("Signed out of Admin Panel.", 'info');
+            switchTab('calendar');
+        };
+
+        function updateAuthUI() {
+            const authActions = document.getElementById('auth-actions');
+            const adminNavTab = document.getElementById('admin-nav-tab');
+            const adminOnlyBtns = document.querySelectorAll('.admin-only');
+
+            if (state.currentAdmin) {
+                authActions.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-amber-300 bg-white/10 px-3 py-1.5 rounded-xl">
+                            <i data-lucide="user-check" class="w-3.5 h-3.5"></i> ${escapeHtml(state.currentAdmin.username)}
+                        </span>
+                        <button onclick="switchTab('admin')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-sm">
+                            <i data-lucide="settings" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Admin Panel</span>
+                        </button>
+                    </div>
+                `;
+                adminNavTab.classList.remove('hidden');
+                adminNavTab.classList.add('flex');
+                adminOnlyBtns.forEach(el => el.classList.remove('hidden'));
+            } else {
+                authActions.innerHTML = `
+                    <button onclick="openLoginModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-sm">
+                        <i data-lucide="shield" class="w-4 h-4"></i>
+                        <span>Admin Login</span>
+                    </button>
+                `;
+                adminNavTab.classList.add('hidden');
+                adminNavTab.classList.remove('flex');
+                adminOnlyBtns.forEach(el => el.classList.add('hidden'));
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // RENDER ALL PUBLIC SECTIONS
+        // ==========================================
+        function renderAll() {
+            renderUrgentRibbons();
+            renderCalendar();
+            renderSchedules();
+            renderStaff();
+            renderResources();
+            if (state.currentAdmin && state.activeTab === 'admin') {
+                renderAdminSubView();
+            }
+            lucide.createIcons();
+        }
+
+        // 1. Urgent Ribbon Notices
+        function renderUrgentRibbons() {
+            const container = document.getElementById('urgent-ribbons-container');
+            const activeNotices = state.data.notices.filter(n => n.active !== false);
+            if (activeNotices.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            const styles = {
+                urgent: 'bg-red-600 text-white border-b border-red-700',
+                warning: 'bg-amber-500 text-slate-950 border-b border-amber-600',
+                info: 'bg-blue-700 text-white border-b border-blue-800'
+            };
+            const icons = {
+                urgent: 'alert-octagon',
+                warning: 'alert-triangle',
+                info: 'info'
+            };
+            container.innerHTML = activeNotices.map(n => {
+                const sev = (n.severity || 'info').toLowerCase();
+                return `
+                    <div class="${styles[sev] || styles.info} px-4 py-2.5 text-sm font-medium">
+                        <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center">
+                            <i data-lucide="${icons[sev] || 'info'}" class="w-4 h-4 shrink-0"></i>
+                            <span class="uppercase text-[11px] font-bold tracking-wider px-1.5 py-0.5 rounded bg-black/15 shrink-0">${escapeHtml(sev)}</span>
+                            <span>${escapeHtml(n.message)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 2. Calendar Events
+        window.setCalendarView = function(view) {
+            state.calendarView = view;
+            const isList = view === 'list';
+            document.getElementById('calendar-list-container').classList.toggle('hidden', !isList);
+            document.getElementById('calendar-month-container').classList.toggle('hidden', isList);
+            document.getElementById('btn-view-list').className = isList
+                ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition'
+                : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+            document.getElementById('btn-view-month').className = !isList
+                ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition'
+                : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+            renderCalendar();
+        };
+
+        window.changeMonth = function(delta) {
+            state.currentMonth.setMonth(state.currentMonth.getMonth() + delta);
+            renderMonthGrid();
+            lucide.createIcons();
+        };
+
+        function renderCalendar() {
+            const listContainer = document.getElementById('calendar-list-container');
+            const sorted = [...state.data.events].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+            if (sorted.length === 0) {
+                listContainer.innerHTML = emptyStateHtml(
+                    'calendar-days',
+                    'No events scheduled yet.',
+                    state.currentAdmin ? 'Click "Add Event" to publish the first campus event.' : 'Check back soon for upcoming Springdale Job Corps Center events.'
+                );
+            } else {
+                listContainer.innerHTML = sorted.map(ev => `
+                    <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col sm:flex-row gap-4">
+                        <div class="sm:w-24 shrink-0 flex sm:flex-col items-center justify-center bg-sjcc-navy/5 border border-sjcc-navy/10 rounded-xl p-3 text-center gap-2 sm:gap-0">
+                            <span class="text-xs font-bold uppercase text-sjcc-navy">${ev.date ? new Date(ev.date + 'T00:00:00').toLocaleString('en-US', { month: 'short' }) : 'TBD'}</span>
+                            <span class="text-2xl font-extrabold text-sjcc-navy leading-none">${ev.date ? new Date(ev.date + 'T00:00:00').getDate() : '--'}</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <h3 class="text-lg font-bold text-slate-900">${escapeHtml(ev.title)}</h3>
+                                ${state.currentAdmin ? `
+                                    <div class="flex items-center gap-1">
+                                        <button onclick="openCrudModal('events', '${ev.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-sjcc-navy" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                        <button onclick="requestDelete('events', '${ev.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-500 mt-1.5">
+                                ${ev.time ? `<span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${escapeHtml(ev.time)}</span>` : ''}
+                                ${ev.location ? `<span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${escapeHtml(ev.location)}</span>` : ''}
+                            </div>
+                            ${ev.description ? `<p class="text-sm text-slate-600 mt-2.5 leading-relaxed">${escapeHtml(ev.description)}</p>` : ''}
+                        </div>
+                    </article>
+                `).join('');
+            }
+            renderMonthGrid();
+        }
+
+        function renderMonthGrid() {
+            const label = document.getElementById('month-label');
+            const grid = document.getElementById('month-grid');
+            const year = state.currentMonth.getFullYear();
+            const month = state.currentMonth.getMonth();
+            label.textContent = state.currentMonth.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            let html = '';
+
+            for (let i = 0; i < firstDay; i++) {
+                html += `<div class="min-h-[84px] bg-slate-50/60 p-1.5"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayEvents = state.data.events.filter(e => e.date === dateStr);
+                const isToday = new Date().toISOString().slice(0, 10) === dateStr;
+                html += `
+                    <div class="min-h-[84px] p-1.5 bg-white hover:bg-slate-50 transition">
+                        <div class="text-xs font-semibold mb-1 w-6 h-6 flex items-center justify-center rounded-full ${isToday ? 'bg-sjcc-navy text-white' : 'text-slate-600'}">${day}</div>
+                        <div class="space-y-1">
+                            ${dayEvents.map(ev => `
+                                <div class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 truncate" title="${escapeHtml(ev.title)}${ev.time ? ' • ' + escapeHtml(ev.time) : ''}">
+                                    ${escapeHtml(ev.title)}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        // 3. Schedules
+        window.renderSchedules = function() {
+            const container = document.getElementById('schedules-container');
+            const filter = document.getElementById('schedule-day-filter').value;
+            let items = [...state.data.schedules];
+            if (filter !== 'ALL') {
+                items = items.filter(s => s.day === filter);
+            }
+            items.sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+
+            if (items.length === 0) {
+                container.innerHTML = emptyStateHtml(
+                    'clock',
+                    'No schedules posted yet.',
+                    state.currentAdmin ? 'Click "Add Block" to add daily or weekly schedule blocks.' : 'Schedules will appear here once posted by an administrator.'
+                );
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                                <tr>
+                                    <th class="px-5 py-3.5">Day</th>
+                                    <th class="px-5 py-3.5">Time Block</th>
+                                    <th class="px-5 py-3.5">Activity / Class</th>
+                                    <th class="px-5 py-3.5">Location</th>
+                                    <th class="px-5 py-3.5">Instructor / Notes</th>
+                                    ${state.currentAdmin ? '<th class="px-5 py-3.5 text-right">Actions</th>' : ''}
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${items.map(s => `
+                                    <tr class="hover:bg-slate-50/80 transition">
+                                        <td class="px-5 py-3.5 whitespace-nowrap font-medium text-slate-700">${escapeHtml(s.day || 'Daily')}</td>
+                                        <td class="px-5 py-3.5 whitespace-nowrap font-semibold text-sjcc-navy">${escapeHtml(s.startTime || '')}${s.endTime ? ' – ' + escapeHtml(s.endTime) : ''}</td>
+                                        <td class="px-5 py-3.5 font-semibold text-slate-900">${escapeHtml(s.title)}</td>
+                                        <td class="px-5 py-3.5 text-slate-600">${escapeHtml(s.location || '—')}</td>
+                                        <td class="px-5 py-3.5 text-slate-600">${escapeHtml(s.instructor || s.notes || '—')}</td>
+                                        ${state.currentAdmin ? `
+                                            <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                                                <button onclick="openCrudModal('schedules', '${s.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-sjcc-navy"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                                <button onclick="requestDelete('schedules', '${s.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                            </td>
+                                        ` : ''}
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        };
+
+        // 4. Staff Directory
+        window.renderStaff = function() {
+            const container = document.getElementById('staff-container');
+            const deptSelect = document.getElementById('staff-dept-filter');
+            const currentDept = deptSelect.value;
+
+            // Populate dynamic department options
+            const depts = [...new Set(state.data.staff.map(s => s.department).filter(Boolean))].sort();
+            deptSelect.innerHTML = `<option value="ALL">All Departments</option>` + depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+            if (depts.includes(currentDept)) deptSelect.value = currentDept;
+
+            const q = document.getElementById('staff-search').value.trim().toLowerCase();
+            let items = [...state.data.staff];
+            if (deptSelect.value !== 'ALL') {
+                items = items.filter(s => s.department === deptSelect.value);
+            }
+            if (q) {
+                items = items.filter(s =>
+                    (s.name || '').toLowerCase().includes(q) ||
+                    (s.role || '').toLowerCase().includes(q) ||
+                    (s.department || '').toLowerCase().includes(q) ||
+                    (s.email || '').toLowerCase().includes(q) ||
+                    (s.office || '').toLowerCase().includes(q)
+                );
+            }
+            items.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+            if (items.length === 0) {
+                container.innerHTML = emptyStateHtml(
+                    'users',
+                    state.data.staff.length === 0 ? 'No staff directory entries yet.' : 'No matching staff members found.',
+                    state.data.staff.length === 0
+                        ? (state.currentAdmin ? 'Click "Add Staff" to populate the directory.' : 'Staff contact information will appear here once added.')
+                        : 'Try clearing your search or department filter.'
+                );
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = items.map(s => `
+                <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-sjcc-navy text-white font-bold flex items-center justify-center shrink-0">
+                                ${escapeHtml((s.name || '?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase())}
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-slate-900 truncate">${escapeHtml(s.name)}</h3>
+                                <p class="text-xs font-medium text-sjcc-blue truncate">${escapeHtml(s.role || '')}</p>
+                            </div>
+                        </div>
+                        ${state.currentAdmin ? `
+                            <div class="flex items-center shrink-0">
+                                <button onclick="openCrudModal('staff', '${s.id}')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-sjcc-navy"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                <button onclick="requestDelete('staff', '${s.id}')" class="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        ` : ''}
+                    </div>
+                    ${s.department ? `<div class="mt-3"><span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(s.department)}</span></div>` : ''}
+                    <div class="mt-3 pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+                        ${s.email ? `<div class="flex items-center gap-2 truncate"><i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><a href="mailto:${escapeHtml(s.email)}" class="hover:text-sjcc-blue hover:underline truncate">${escapeHtml(s.email)}</a></div>` : ''}
+                        ${s.phone ? `<div class="flex items-center gap-2"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span>${escapeHtml(s.phone)}</span></div>` : ''}
+                        ${s.office ? `<div class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span>${escapeHtml(s.office)}</span></div>` : ''}
+                    </div>
+                </article>
+            `).join('');
+            lucide.createIcons();
+        };
+
+        // 5. Resources
+        window.renderResources = function() {
+            const container = document.getElementById('resources-container');
+            const catSelect = document.getElementById('resource-cat-filter');
+            const currentCat = catSelect.value;
+
+            const cats = [...new Set(state.data.resources.map(r => r.category).filter(Boolean))].sort();
+            catSelect.innerHTML = `<option value="ALL">All Categories</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            if (cats.includes(currentCat)) catSelect.value = currentCat;
+
+            let items = [...state.data.resources];
+            if (catSelect.value !== 'ALL') {
+                items = items.filter(r => r.category === catSelect.value);
+            }
+
+            if (items.length === 0) {
+                container.innerHTML = emptyStateHtml(
+                    'book-open',
+                    'No resources added yet.',
+                    state.currentAdmin ? 'Click "Add Resource" to share links, forms, and handbooks.' : 'Helpful links and documents will appear here once posted.'
+                );
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = items.map(r => `
+                <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                ${r.category ? `<span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 mb-2">${escapeHtml(r.category)}</span>` : ''}
+                                <h3 class="text-base font-bold text-slate-900">${escapeHtml(r.title)}</h3>
+                            </div>
+                            ${state.currentAdmin ? `
+                                <div class="flex items-center shrink-0">
+                                    <button onclick="openCrudModal('resources', '${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-sjcc-navy"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                    <button onclick="requestDelete('resources', '${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                </div>
+                            ` : ''}
+                        </div>
+                        ${r.description ? `<p class="text-sm text-slate-600 mt-1.5">${escapeHtml(r.description)}</p>` : ''}
+                    </div>
+                    ${r.url ? `
+                        <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-sjcc-blue hover:text-sjcc-navy transition self-start">
+                            Open Resource <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                    ` : ''}
+                </article>
+            `).join('');
+            lucide.createIcons();
+        };
+
+        // ==========================================
+        // ADMIN PANEL SUB-VIEWS
+        // ==========================================
+        function renderAdminSubView() {
+            const container = document.getElementById('admin-subview-container');
+            const tab = state.activeAdminTab;
+
+            // Update active subtab style
+            document.querySelectorAll('.admin-subtab').forEach(btn => {
+                const active = btn.dataset.admintab === tab;
+                btn.classList.toggle('border-sjcc-navy', active);
+                btn.classList.toggle('text-sjcc-navy', active);
+                btn.classList.toggle('border-transparent', !active);
+                btn.classList.toggle('text-slate-500', !active);
+            });
+
+            if (tab === 'notices') {
+                container.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Urgent Ribbon Notices</h3>
+                            <p class="text-sm text-slate-500">Active notices appear as high-visibility banners at the very top of every page.</p>
+                        </div>
+                        <button onclick="openCrudModal('notices')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold shadow-sm self-start">
+                            <i data-lucide="plus" class="w-4 h-4"></i> New Ribbon Notice
+                        </button>
+                    </div>
+                    ${state.data.notices.length === 0 ? emptyStateHtml('megaphone', 'No urgent ribbon notices yet.', 'Create a notice to alert students and staff across the entire portal.') : `
+                        <div class="space-y-3">
+                            ${state.data.notices.map(n => `
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+                                    <div class="space-y-1">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded ${n.severity === 'urgent' ? 'bg-red-100 text-red-700' : n.severity === 'warning' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700'}">${escapeHtml(n.severity || 'info')}</span>
+                                            <span class="text-xs font-medium ${n.active !== false ? 'text-emerald-600' : 'text-slate-400'}">${n.active !== false ? '● Active' : '○ Hidden'}</span>
+                                        </div>
+                                        <p class="text-sm font-medium text-slate-800">${escapeHtml(n.message)}</p>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button onclick="toggleNoticeActive('${n.id}', ${n.active === false})" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 transition">${n.active !== false ? 'Hide' : 'Show'}</button>
+                                        <button onclick="openCrudModal('notices', '${n.id}')" class="p-2 rounded-lg text-slate-500 hover:bg-slate-200"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                        <button onclick="requestDelete('notices', '${n.id}')" class="p-2 rounded-lg text-slate-500 hover:bg-red-100 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                `;
+            } else if (tab === 'admins') {
+                container.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Manage Admin Accounts</h3>
+                            <p class="text-sm text-slate-500">Add or remove administrator accounts authorized to edit portal content.</p>
+                        </div>
+                        <button onclick="openCrudModal('admins')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold shadow-sm self-start">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i> Add Admin
+                        </button>
+                    </div>
+                    ${state.data.admins.length === 0 ? emptyStateHtml('shield', 'No Firestore admin records loaded.', 'Once connected to Firebase, default admins (OMT, ssmith) and any new admins will appear here.') : `
+                        <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                            ${state.data.admins.map(a => `
+                                <div class="flex items-center justify-between p-4 bg-white">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 rounded-full bg-sjcc-navy/10 text-sjcc-navy flex items-center justify-center"><i data-lucide="shield" class="w-4 h-4"></i></div>
+                                        <div>
+                                            <p class="text-sm font-bold text-slate-900">${escapeHtml(a.username)} ${state.currentAdmin?.username === a.username ? '<span class="text-xs font-medium text-emerald-600 ml-1">(You)</span>' : ''}</p>
+                                            <p class="text-xs text-slate-500">Administrator</p>
+                                        </div>
+                                    </div>
+                                    <button onclick="requestDelete('admins', '${a.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 border border-red-200 transition">Remove</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                `;
+            } else {
+                const labels = {
+                    events: { title: 'Calendar Events', singular: 'Event', field: 'title', sub: 'date' },
+                    schedules: { title: 'Schedules', singular: 'Schedule Block', field: 'title', sub: 'day' },
+                    staff: { title: 'Staff Directory', singular: 'Staff Member', field: 'name', sub: 'role' },
+                    resources: { title: 'Resources', singular: 'Resource', field: 'title', sub: 'category' }
+                };
+                const meta = labels[tab];
+                const rows = state.data[tab] || [];
+                container.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">${meta.title}</h3>
+                            <p class="text-sm text-slate-500">Add, edit, or delete ${meta.title.toLowerCase()} stored in Firestore.</p>
+                        </div>
+                        <button onclick="openCrudModal('${tab}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold shadow-sm self-start">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Add ${meta.singular}
+                        </button>
+                    </div>
+                    ${rows.length === 0 ? emptyStateHtml('folder-open', `No ${meta.title.toLowerCase()} yet.`, `Click "Add ${meta.singular}" to create your first entry.`) : `
+                        <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                            ${rows.map(r => `
+                                <div class="flex items-center justify-between gap-3 p-4 bg-white hover:bg-slate-50">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(r[meta.field] || 'Untitled')}</p>
+                                        <p class="text-xs text-slate-500 truncate">${escapeHtml(r[meta.sub] || '')}</p>
+                                    </div>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <button onclick="openCrudModal('${tab}', '${r.id}')" class="p-2 rounded-lg text-slate-500 hover:bg-slate-200"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                        <button onclick="requestDelete('${tab}', '${r.id}')" class="p-2 rounded-lg text-slate-500 hover:bg-red-100 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        // Toggle ribbon active status
+        window.toggleNoticeActive = async function(id, nextActive) {
+            if (!state.firebaseReady) {
+                showToast("Connect Firebase first to update notices.", 'warning');
+                return;
+            }
+            try {
+                await updateDoc(doc(state.db, 'notices', id), { active: nextActive });
+                showToast(nextActive ? 'Notice is now visible.' : 'Notice hidden.', 'success');
+            } catch (e) {
+                showToast("Error updating notice: " + e.message, 'error');
+            }
+        };
+
+        // ==========================================
+        // CRUD FORMS SCHEMA & HANDLERS
+        // ==========================================
+        const FORM_SCHEMAS = {
+            notices: {
+                title: 'Urgent Ribbon Notice',
+                fields: [
+                    { name: 'message', label: 'Notice Message', type: 'textarea', required: true, placeholder: 'e.g., Campus closes at 2:00 PM due to weather...' },
+                    { name: 'severity', label: 'Severity / Color', type: 'select', options: [
+                        { value: 'urgent', label: 'Urgent (Red)' },
+                        { value: 'warning', label: 'Warning (Amber)' },
+                        { value: 'info', label: 'Info (Blue)' }
+                    ], required: true },
+                    { name: 'active', label: 'Display notice at the top of the site', type: 'checkbox', default: true }
+                ]
+            },
+            events: {
+                title: 'Calendar Event',
+                fields: [
+                    { name: 'title', label: 'Event Title', type: 'text', required: true },
+                    { name: 'date', label: 'Date', type: 'date', required: true },
+                    { name: 'time', label: 'Time', type: 'text', placeholder: 'e.g., 10:00 AM - 12:00 PM' },
+                    { name: 'location', label: 'Location', type: 'text', placeholder: 'e.g., Main Auditorium' },
+                    { name: 'description', label: 'Description', type: 'textarea' }
+                ]
+            },
+            schedules: {
+                title: 'Schedule Block',
+                fields: [
+                    { name: 'day', label: 'Day / Pattern', type: 'select', options: [
+                        { value: 'Monday - Friday', label: 'Monday - Friday' },
+                        { value: 'Monday', label: 'Monday' },
+                        { value: 'Tuesday', label: 'Tuesday' },
+                        { value: 'Wednesday', label: 'Wednesday' },
+                        { value: 'Thursday', label: 'Thursday' },
+                        { value: 'Friday', label: 'Friday' },
+                        { value: 'Saturday', label: 'Saturday' },
+                        { value: 'Sunday', label: 'Sunday' }
+                    ], required: true },
+                    { name: 'startTime', label: 'Start Time', type: 'text', required: true, placeholder: 'e.g., 08:00 AM' },
+                    { name: 'endTime', label: 'End Time', type: 'text', placeholder: 'e.g., 09:30 AM' },
+                    { name: 'title', label: 'Activity / Class Name', type: 'text', required: true },
+                    { name: 'location', label: 'Location', type: 'text' },
+                    { name: 'instructor', label: 'Instructor / Notes', type: 'text' }
+                ]
+            },
+            staff: {
+                title: 'Staff Member',
+                fields: [
+                    { name: 'name', label: 'Full Name', type: 'text', required: true },
+                    { name: 'role', label: 'Title / Role', type: 'text', required: true },
+                    { name: 'department', label: 'Department', type: 'text', placeholder: 'e.g., Career Technical Training' },
+                    { name: 'email', label: 'Email Address', type: 'email' },
+                    { name: 'phone', label: 'Phone Number', type: 'text' },
+                    { name: 'office', label: 'Office Location', type: 'text' }
+                ]
+            },
+            resources: {
+                title: 'Resource',
+                fields: [
+                    { name: 'title', label: 'Resource Title', type: 'text', required: true },
+                    { name: 'category', label: 'Category', type: 'text', placeholder: 'e.g., Handbooks, Career Services' },
+                    { name: 'url', label: 'Link / URL', type: 'url', placeholder: 'https://...' },
+                    { name: 'description', label: 'Description', type: 'textarea' }
+                ]
+            },
+            admins: {
+                title: 'Admin Account',
+                fields: [
+                    { name: 'username', label: 'Username', type: 'text', required: true },
+                    { name: 'password', label: 'Password', type: 'password', required: true }
+                ]
+            }
+        };
+
+        window.openCrudModal = function(colName, editId = null) {
+            if (!state.currentAdmin) {
+                openLoginModal();
+                return;
+            }
+            const schema = FORM_SCHEMAS[colName];
+            state.crudContext = { collection: colName, editId };
+            const existing = editId ? state.data[colName].find(item => item.id === editId) : null;
+
+            document.getElementById('crud-modal-title').textContent = (editId ? 'Edit ' : 'Add ') + schema.title;
+            const fieldsEl = document.getElementById('crud-fields');
+
+            fieldsEl.innerHTML = schema.fields.map(f => {
+                const val = existing ? (existing[f.name] ?? '') : (f.default ?? '');
+                if (f.type === 'textarea') {
+                    return `
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(f.label)}${f.required ? ' *' : ''}</label>
+                            <textarea name="${f.name}" rows="3" ${f.required ? 'required' : ''} placeholder="${escapeHtml(f.placeholder || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">${escapeHtml(val)}</textarea>
+                        </div>
+                    `;
+                }
+                if (f.type === 'select') {
+                    return `
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(f.label)}${f.required ? ' *' : ''}</label>
+                            <select name="${f.name}" ${f.required ? 'required' : ''} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">
+                                ${f.options.map(o => `<option value="${escapeHtml(o.value)}" ${val === o.value ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
+                            </select>
+                        </div>
+                    `;
+                }
+                if (f.type === 'checkbox') {
+                    const checked = existing ? (existing[f.name] !== false) : (f.default !== false);
+                    return `
+                        <label class="flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer">
+                            <input type="checkbox" name="${f.name}" ${checked ? 'checked' : ''} class="w-4 h-4 rounded text-sjcc-navy focus:ring-sjcc-navy">
+                            <span>${escapeHtml(f.label)}</span>
+                        </label>
+                    `;
+                }
+                return `
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(f.label)}${f.required ? ' *' : ''}</label>
+                        <input type="${f.type}" name="${f.name}" value="${escapeHtml(val)}" ${f.required ? 'required' : ''} placeholder="${escapeHtml(f.placeholder || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('crud-modal').classList.remove('hidden');
+        };
+
+        window.closeCrudModal = function() {
+            document.getElementById('crud-modal').classList.add('hidden');
+            state.crudContext = null;
+        };
+
+        window.handleCrudSubmit = async function(e) {
+            e.preventDefault();
+            if (!state.crudContext) return;
+            if (!state.firebaseReady) {
+                showToast("Please add your Firebase project config first to save changes.", 'warning');
+                return;
+            }
+
+            const { collection: colName, editId } = state.crudContext;
+            const schema = FORM_SCHEMAS[colName];
+            const form = e.target;
+            const payload = {};
+
+            schema.fields.forEach(f => {
+                if (f.type === 'checkbox') {
+                    payload[f.name] = form.elements[f.name].checked;
+                } else {
+                    payload[f.name] = form.elements[f.name].value.trim();
+                }
+            });
+
+            const btn = document.getElementById('crud-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
+            try {
+                if (editId) {
+                    await updateDoc(doc(state.db, colName, editId), { ...payload, updatedAt: new Date().toISOString() });
+                    showToast(`${schema.title} updated.`, 'success');
+                } else {
+                    await addDoc(collection(state.db, colName), { ...payload, createdAt: new Date().toISOString() });
+                    showToast(`${schema.title} added.`, 'success');
+                }
+                closeCrudModal();
+            } catch (err) {
+                showToast(`Save failed: ${err.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Save';
+            }
+        };
+
+        // Delete Confirmation Modal
+        window.requestDelete = function(colName, id) {
+            if (!state.currentAdmin) return;
+            state.pendingDelete = { collection: colName, id };
+            document.getElementById('confirm-modal-message').textContent = `Are you sure you want to permanently remove this item from ${colName}?`;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        };
+
+        window.closeConfirmModal = function() {
+            state.pendingDelete = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+        };
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+            if (!state.pendingDelete) return;
+            if (!state.firebaseReady) {
+                showToast("Firebase is not connected.", 'warning');
+                closeConfirmModal();
+                return;
+            }
+            const { collection: colName, id } = state.pendingDelete;
+            try {
+                await deleteDoc(doc(state.db, colName, id));
+                showToast('Item deleted.', 'success');
+            } catch (err) {
+                showToast(`Delete failed: ${err.message}`, 'error');
+            } finally {
+                closeConfirmModal();
+            }
+        });
+
+        // Boot app
+        window.addEventListener('DOMContentLoaded', () => {
+            switchTab('calendar');
+            initFirebase();
+            lucide.createIcons();
+        });
+    </script>
 </body>
 </html>
