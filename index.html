@@ -546,14 +546,15 @@
         const ALERTS_ENABLED_KEY = 'sjcc_alerts_enabled_v1';
         const NOTIF_PREFS_COOKIE = 'sjcc_notif_prefs_v1';
         const THEME_COOKIE = 'sjcc_theme_v1';
+        // Springdale Job Corps Center (Troutdale / Springdale, OR) coordinates for NWS alerts
+        const WEATHER_ALERT_LAT = 45.5240;
+        const WEATHER_ALERT_LON = -122.3687;
+        const WEATHER_POLL_INTERVAL_MS = 10 * 60 * 1000; // Refresh every 10 minutes
         let notifIdCounter = Math.floor(Date.now() % 100000);
         const initialSnapshotLoaded = { notices: false, schedules: false };
-
+        const notifiedWeatherIds = new Set();
+        let weatherAlertsInitialLoadDone = false;
         const TRIMET_CATALOG = [
-            { route: '4', name: 'Division / Fessenden' },
-            { route: '6', name: 'Martin Luther King Jr Blvd' },
-            { route: '8', name: 'Jackson Park / NE 15th' },
-            { route: '9', name: 'Powell / NW 23rd' },
             { route: '10', name: 'Harold St' },
             { route: '12', name: 'Barbur / Sandy Blvd' },
             { route: '14', name: 'Hawthorne / Mars' },
@@ -646,6 +647,7 @@
             trimetError: '',
             data: {
                 notices: [],
+                weatherAlerts: [],
                 events: [],
                 schedules: [],
                 staff: [],
@@ -724,6 +726,31 @@
             }
         }
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function renderAll() {
+            renderNotices();
+            if (typeof renderCalendar === 'function') renderCalendar();
+            if (typeof renderSchedules === 'function') renderSchedules();
+            if (typeof renderStaff === 'function') renderStaff();
+            if (typeof renderResources === 'function') renderResources();
+            if (typeof renderTrimetTracker === 'function') renderTrimetTracker();
+            if (state.activeTab === 'settings' && typeof renderSettingsView === 'function') {
+                renderSettingsView();
+            }
+            if (state.activeTab === 'admin' && typeof renderAdminSubView === 'function') {
+                renderAdminSubView();
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
         async function initFirebase() {
             document.getElementById('footer-year').textContent = new Date().getFullYear();
 
@@ -790,24 +817,44 @@
                             renderAll();
                         },
                         (err) => {
-                            console.error(`Firestore listener error (${colName}):`, err);
-                            if (err && err.code === 'permission-denied') {
+                            console.error(`Firestore listener error on ${colName}:`, err);
+                            if (err?.code === 'permission-denied') {
                                 blocked.add(colName);
                                 if (rulesBanner && blockedEl) {
                                     blockedEl.textContent = Array.from(blocked).join(', ');
                                     rulesBanner.classList.remove('hidden');
                                 }
                             }
-                            setConnectionStatus('error', 'Sync Error');
                         }
                     );
                 });
             } catch (err) {
                 console.error('Firebase initialization failed:', err);
-                setConnectionStatus('error', 'Connection Failed');
+                state.firebaseReady = false;
+                setConnectionStatus('error', 'Connection Error');
                 renderAll();
             }
         }
+
+        window.switchTab = function(tabName) {
+            state.activeTab = tabName;
+            document.querySelectorAll('.tab-view').forEach((el) => {
+                el.classList.toggle('hidden', el.id !== `view-${tabName}`);
+            });
+            document.querySelectorAll('.nav-tab').forEach((btn) => {
+                const isActive = btn.dataset.tab === tabName;
+                btn.classList.toggle('border-amber-400', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('border-transparent', !isActive);
+                btn.classList.toggle('text-slate-300', !isActive && btn.id !== 'admin-nav-tab');
+            });
+            if (tabName === 'settings') {
+                renderSettingsView();
+            } else if (tabName === 'admin' && typeof renderAdminSubView === 'function') {
+                renderAdminSubView();
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        };
 
         window.switchAdminSubTab = function(subTab) {
             state.activeAdminTab = subTab;
@@ -1140,7 +1187,8 @@
             const container = document.getElementById('urgent-ribbons-container');
             if (!container) return;
             const activeNotices = (state.data.notices || []).filter(n => n.active !== false);
-            if (activeNotices.length === 0) {
+            const activeWeather = state.data.weatherAlerts || [];
+            if (activeNotices.length === 0 && activeWeather.length === 0) {
                 container.innerHTML = '';
                 return;
             }
@@ -1149,7 +1197,15 @@
                 warning: 'bg-amber-500 text-slate-950 border-amber-600',
                 info: 'bg-sjcc-blue text-white border-blue-800'
             };
-            container.innerHTML = activeNotices.map(n => `
+            const weatherHtml = activeWeather.map(w => `
+                <div class="${styles[w.severity] || styles.urgent} border-b px-4 py-2.5 text-sm font-medium">
+                    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2 text-center">
+                        <i data-lucide="cloud-lightning" class="w-4 h-4 shrink-0"></i>
+                        <span><strong>WEATHER ALERT:</strong> ${escapeHtml(w.message || '')}</span>
+                    </div>
+                </div>
+            `).join('');
+            const noticesHtml = activeNotices.map(n => `
                 <div class="${styles[n.severity] || styles.urgent} border-b px-4 py-2.5 text-sm font-medium">
                     <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center">
                         <i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i>
@@ -1157,697 +1213,112 @@
                     </div>
                 </div>
             `).join('');
+            container.innerHTML = weatherHtml + noticesHtml;
             lucide.createIcons();
         }
 
-        window.setCalendarView = function(mode) {
-            state.calendarView = mode;
-            const listBtn = document.getElementById('btn-view-list');
-            const monthBtn = document.getElementById('btn-view-month');
-            const listEl = document.getElementById('calendar-list-container');
-            const monthEl = document.getElementById('calendar-month-container');
-
-            if (mode === 'month') {
-                listEl?.classList.add('hidden');
-                monthEl?.classList.remove('hidden');
-                monthBtn?.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
-                monthBtn?.classList.remove('text-slate-600');
-                listBtn?.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
-                listBtn?.classList.add('text-slate-600');
-            } else {
-                monthEl?.classList.add('hidden');
-                listEl?.classList.remove('hidden');
-                listBtn?.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
-                listBtn?.classList.remove('text-slate-600');
-                monthBtn?.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
-                monthBtn?.classList.add('text-slate-600');
-            }
-            renderCalendar();
-        };
-
-        window.changeMonth = function(delta) {
-            state.currentMonth = new Date(state.currentMonth.getFullYear(), state.currentMonth.getMonth() + delta, 1);
-            renderCalendar();
-        };
-
-        function renderCalendar() {
-            const listEl = document.getElementById('calendar-list-container');
-            const events = [...(state.data.events || [])].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
-
-            if (listEl) {
-                if (events.length === 0) {
-                    listEl.innerHTML = emptyStateHtml('calendar-days', 'No upcoming events yet.', 'Admins can add campus events from the Calendar tab or Admin Panel.');
-                } else {
-                    listEl.innerHTML = events.map(ev => `
-                        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div class="space-y-1">
-                                <div class="flex items-center gap-2 text-xs font-semibold text-sjcc-blue">
-                                    <span>${escapeHtml(ev.date || 'TBD')}</span>
-                                    ${ev.time ? `<span>&bull; ${escapeHtml(ev.time)}</span>` : ''}
-                                    ${ev.location ? `<span>&bull; ${escapeHtml(ev.location)}</span>` : ''}
-                                </div>
-                                <h3 class="text-lg font-bold text-slate-900">${escapeHtml(ev.title || 'Untitled Event')}</h3>
-                                ${ev.description ? `<p class="text-sm text-slate-600">${escapeHtml(ev.description)}</p>` : ''}
-                            </div>
-                        </article>
-                    `).join('');
-                }
-            }
-
-            const monthLabel = document.getElementById('month-label');
-            const monthGrid = document.getElementById('month-grid');
-            if (monthLabel && monthGrid) {
-                const year = state.currentMonth.getFullYear();
-                const month = state.currentMonth.getMonth();
-                monthLabel.textContent = state.currentMonth.toLocaleDateString([], { month: 'long', year: 'numeric' });
-
-                const firstDay = new Date(year, month, 1).getDay();
-                const daysInMonth = new Date(year, month + 1, 0).getDate();
-                const cells = [];
-
-                for (let i = 0; i < firstDay; i++) {
-                    cells.push('<div class="min-h-24 bg-slate-50/70 p-2"></div>');
-                }
-                for (let d = 1; d <= daysInMonth; d++) {
-                    const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                    const dayEvents = events.filter(ev => ev.date === iso);
-                    cells.push(`
-                        <div class="min-h-24 bg-white p-2 space-y-1">
-                            <div class="text-xs font-semibold text-slate-700">${d}</div>
-                            ${dayEvents.map(ev => `<div class="text-[11px] px-1.5 py-0.5 rounded bg-sjcc-navy/10 text-sjcc-navy font-medium truncate">${escapeHtml(ev.title || '')}</div>`).join('')}
-                        </div>
-                    `);
-                }
-                monthGrid.innerHTML = cells.join('');
-            }
-            lucide.createIcons();
-        }
-
-        window.renderSchedules = function() {
-            const container = document.getElementById('schedules-container');
-            if (!container) return;
-            const filterVal = document.getElementById('schedule-day-filter')?.value || 'ALL';
-            const rows = (state.data.schedules || []).filter(s => {
-                if (filterVal === 'ALL') return true;
-                if (s.day === filterVal) return true;
-                const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-                return filterVal === 'Monday - Friday' ? weekdays.includes(s.day) : (s.day === 'Monday - Friday' && weekdays.includes(filterVal));
-            });
-
-            if (rows.length === 0) {
-                container.innerHTML = emptyStateHtml('clock', 'No schedule blocks for this selection.', 'Try switching the day filter or add blocks in the Admin Panel.');
-            } else {
-                container.innerHTML = rows.map(s => `
-                    <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <div class="text-xs font-semibold text-amber-700">${escapeHtml(s.day || '')} &bull; ${escapeHtml(s.startTime || '')}${s.endTime ? ` - ${escapeHtml(s.endTime)}` : ''}</div>
-                            <h3 class="text-base font-bold text-slate-900 mt-0.5">${escapeHtml(s.title || '')}</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml([s.location, s.instructor].filter(Boolean).join(' • '))}</p>
-                        </div>
-                    </article>
-                `).join('');
-            }
-            lucide.createIcons();
-        }
-
-        window.renderStaff = function() {
-            const container = document.getElementById('staff-container');
-            const deptSelect = document.getElementById('staff-dept-filter');
-            if (!container) return;
-
-            const allStaff = state.data.staff || [];
-            if (deptSelect) {
-                const current = deptSelect.value;
-                const depts = [...new Set(allStaff.map(s => s.department).filter(Boolean))].sort();
-                deptSelect.innerHTML = `<option value="ALL">All Departments</option>` + depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
-                if ([...deptSelect.options].some(o => o.value === current)) deptSelect.value = current;
-            }
-
-            const q = (document.getElementById('staff-search')?.value || '').trim().toLowerCase();
-            const dept = deptSelect?.value || 'ALL';
-            const filtered = allStaff.filter(s => {
-                if (dept !== 'ALL' && s.department !== dept) return false;
-                if (!q) return true;
-                return [s.name, s.role, s.department, s.email, s.office].some(v => String(v || '').toLowerCase().includes(q));
-            });
-
-            if (filtered.length === 0) {
-                container.innerHTML = emptyStateHtml('users', 'No staff members found.', 'Adjust your search or department filter.');
-            } else {
-                container.innerHTML = filtered.map(s => `
-                    <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-1.5">
-                        <h3 class="font-bold text-slate-900">${escapeHtml(s.name || '')}</h3>
-                        <p class="text-sm text-sjcc-blue font-medium">${escapeHtml(s.role || '')}</p>
-                        ${s.department ? `<p class="text-xs text-slate-500">${escapeHtml(s.department)}</p>` : ''}
-                        <div class="pt-2 text-xs text-slate-600 space-y-0.5">
-                            ${s.email ? `<div>${escapeHtml(s.email)}</div>` : ''}
-                            ${s.phone ? `<div>${escapeHtml(s.phone)}</div>` : ''}
-                            ${s.office ? `<div>Office: ${escapeHtml(s.office)}</div>` : ''}
-                        </div>
-                    </article>
-                `).join('');
-            }
-            lucide.createIcons();
-        }
-
-        window.renderResources = function() {
-            const container = document.getElementById('resources-container');
-            const catSelect = document.getElementById('resource-cat-filter');
-            if (!container) return;
-
-            const allRes = state.data.resources || [];
-            if (catSelect) {
-                const current = catSelect.value;
-                const cats = [...new Set(allRes.map(r => r.category).filter(Boolean))].sort();
-                catSelect.innerHTML = `<option value="ALL">All Categories</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-                if ([...catSelect.options].some(o => o.value === current)) catSelect.value = current;
-            }
-
-            const cat = catSelect?.value || 'ALL';
-            const filtered = allRes.filter(r => cat === 'ALL' || r.category === cat);
-
-            if (filtered.length === 0) {
-                container.innerHTML = emptyStateHtml('book-open', 'No resources available.', 'Admins can add handbooks, forms, and links in the Admin Panel.');
-            } else {
-                container.innerHTML = filtered.map(r => `
-                    <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
-                        <div>
-                            ${r.category ? `<span class="text-xs font-semibold text-sjcc-blue">${escapeHtml(r.category)}</span>` : ''}
-                            <h3 class="text-base font-bold text-slate-900 mt-0.5">${escapeHtml(r.title || '')}</h3>
-                            ${r.description ? `<p class="text-sm text-slate-600 mt-1">${escapeHtml(r.description)}</p>` : ''}
-                        </div>
-                        ${r.url ? `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-sjcc-navy hover:underline inline-flex items-center gap-1">Open Resource <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>` : ''}
-                    </article>
-                `).join('');
-            }
-            lucide.createIcons();
-        }
-
-        function renderAll() {
-            renderNotices();
-            renderCalendar();
-            renderSchedules();
-            renderStaff();
-            renderResources();
-            if (state.activeTab === 'admin' && state.currentAdmin) {
-                renderAdminSubView();
-            }
-            lucide.createIcons();
-        }
-
-        const CRUD_SCHEMAS = {
-            notices: {
-                title: 'Urgent Ribbon Notice',
-                fields: [
-                    { name: 'message', label: 'Notice Message', type: 'textarea', required: true, placeholder: 'Enter urgent announcement...' },
-                    { name: 'severity', label: 'Severity', type: 'select', options: ['urgent', 'warning', 'info'], defaultValue: 'urgent' },
-                    { name: 'active', label: 'Active (Visible on site)', type: 'checkbox', defaultValue: true }
-                ]
-            },
-            events: {
-                title: 'Calendar Event',
-                fields: [
-                    { name: 'title', label: 'Event Title', type: 'text', required: true },
-                    { name: 'date', label: 'Date (YYYY-MM-DD)', type: 'date', required: true },
-                    { name: 'time', label: 'Time', type: 'text', placeholder: 'e.g., 10:00 AM - 11:30 AM' },
-                    { name: 'location', label: 'Location', type: 'text', placeholder: 'e.g., Auditorium' },
-                    { name: 'description', label: 'Description', type: 'textarea' }
-                ]
-            },
-            schedules: {
-                title: 'Schedule Block',
-                fields: [
-                    { name: 'title', label: 'Block Title', type: 'text', required: true },
-                    { name: 'day', label: 'Day', type: 'select', options: ['Monday - Friday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], defaultValue: 'Monday - Friday' },
-                    { name: 'startTime', label: 'Start Time', type: 'text', required: true, placeholder: 'e.g., 8:00 AM' },
-                    { name: 'endTime', label: 'End Time', type: 'text', placeholder: 'e.g., 9:30 AM' },
-                    { name: 'location', label: 'Location', type: 'text' },
-                    { name: 'instructor', label: 'Instructor / Lead', type: 'text' }
-                ]
-            },
-            staff: {
-                title: 'Staff Member',
-                fields: [
-                    { name: 'name', label: 'Full Name', type: 'text', required: true },
-                    { name: 'role', label: 'Role / Title', type: 'text', required: true },
-                    { name: 'department', label: 'Department', type: 'text' },
-                    { name: 'email', label: 'Email', type: 'email' },
-                    { name: 'phone', label: 'Phone', type: 'text' },
-                    { name: 'office', label: 'Office / Room', type: 'text' }
-                ]
-            },
-            resources: {
-                title: 'Resource Link',
-                fields: [
-                    { name: 'title', label: 'Title', type: 'text', required: true },
-                    { name: 'category', label: 'Category', type: 'text', placeholder: 'e.g., Handbooks, Forms' },
-                    { name: 'url', label: 'URL', type: 'url', placeholder: 'https://...' },
-                    { name: 'description', label: 'Description', type: 'textarea' }
-                ]
-            }
-        };
-
-        window.openCrudModal = function(collectionName, docId = null) {
-            if (!state.currentAdmin) {
-                openLoginModal();
-                return;
-            }
-            const schema = CRUD_SCHEMAS[collectionName];
-            if (!schema) return;
-
-            const existing = docId ? (state.data[collectionName] || []).find(item => item.id === docId) : null;
-            state.crudContext = { collectionName, docId };
-
-            const modal = document.getElementById('crud-modal');
-            const titleEl = document.getElementById('crud-modal-title');
-            const fieldsEl = document.getElementById('crud-fields');
-            if (!modal || !titleEl || !fieldsEl) return;
-
-            titleEl.textContent = `${existing ? 'Edit' : 'Add'} ${schema.title}`;
-            fieldsEl.innerHTML = schema.fields.map((field) => {
-                const rawVal = existing ? existing[field.name] : field.defaultValue;
-                const val = rawVal ?? '';
-                const inputId = `crud-field-${field.name}`;
-
-                if (field.type === 'checkbox') {
-                    const checked = existing ? existing[field.name] !== false : Boolean(field.defaultValue);
-                    return `
-                        <label class="flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer">
-                            <input type="checkbox" id="${inputId}" name="${field.name}" ${checked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-sjcc-navy focus:ring-sjcc-navy">
-                            <span>${escapeHtml(field.label)}</span>
-                        </label>
-                    `;
-                }
-
-                if (field.type === 'select') {
-                    const optionsHtml = (field.options || []).map(opt =>
-                        `<option value="${escapeHtml(opt)}" ${String(val) === String(opt) ? 'selected' : ''}>${escapeHtml(opt)}</option>`
-                    ).join('');
-                    return `
-                        <div>
-                            <label for="${inputId}" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(field.label)}</label>
-                            <select id="${inputId}" name="${field.name}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">${optionsHtml}</select>
-                        </div>
-                    `;
-                }
-
-                if (field.type === 'textarea') {
-                    return `
-                        <div>
-                            <label for="${inputId}" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(field.label)}</label>
-                            <textarea id="${inputId}" name="${field.name}" rows="3" ${field.required ? 'required' : ''} placeholder="${escapeHtml(field.placeholder || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">${escapeHtml(val)}</textarea>
-                        </div>
-                    `;
-                }
-
-                return `
-                    <div>
-                        <label for="${inputId}" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(field.label)}</label>
-                        <input type="${field.type || 'text'}" id="${inputId}" name="${field.name}" value="${escapeHtml(val)}" ${field.required ? 'required' : ''} placeholder="${escapeHtml(field.placeholder || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">
-                    </div>
-                `;
-            }).join('');
-
-            modal.classList.remove('hidden');
-            lucide.createIcons();
-        };
-
-        window.closeCrudModal = function() {
-            state.crudContext = null;
-            document.getElementById('crud-modal')?.classList.add('hidden');
-        };
-
-        window.handleCrudSubmit = async function(e) {
-            e.preventDefault();
-            if (!state.firebaseReady || !state.db || !state.crudContext) {
-                showToast('Firebase is not connected yet.', 'warning');
-                return;
-            }
-            const { collectionName, docId } = state.crudContext;
-            const schema = CRUD_SCHEMAS[collectionName];
-            if (!schema) return;
-
-            const payload = {};
-            schema.fields.forEach((field) => {
-                const el = document.getElementById(`crud-field-${field.name}`);
-                if (!el) return;
-                if (field.type === 'checkbox') {
-                    payload[field.name] = Boolean(el.checked);
-                } else {
-                    payload[field.name] = String(el.value || '').trim();
-                }
-            });
-
-            const btn = document.getElementById('crud-submit-btn');
-            btn.disabled = true;
-            btn.textContent = 'Saving...';
-
+        async function fetchSevereWeatherAlerts() {
             try {
-                if (docId) {
-                    await updateDoc(doc(state.db, collectionName, docId), payload);
-                    showToast('Updated successfully.', 'success');
+                const url = `https://api.weather.gov/alerts/active?point=${WEATHER_ALERT_LAT},${WEATHER_ALERT_LON}&status=actual&severity=Extreme,Severe`;
+                const res = await fetch(url, {
+                    headers: { 'Accept': 'application/geo+json' }
+                });
+                if (!res.ok) return;
+                const json = await res.json();
+                const features = Array.isArray(json.features) ? json.features : [];
+
+                const alerts = features.map((f) => {
+                    const p = f.properties || {};
+                    const sev = String(p.severity || '').toLowerCase();
+                    const mappedSeverity = (sev === 'extreme' || sev === 'severe') ? 'urgent' : 'warning';
+                    const headline = p.headline || p.event || 'Severe weather alert in effect.';
+                    return {
+                        id: f.id || p.id || headline,
+                        severity: mappedSeverity,
+                        message: headline
+                    };
+                });
+
+                const prefs = getNotificationPreferences();
+                if (weatherAlertsInitialLoadDone && prefs.alerts) {
+                    alerts.forEach((a) => {
+                        if (!notifiedWeatherIds.has(a.id)) {
+                            notifiedWeatherIds.add(a.id);
+                            sendPortalNotification('SEVERE WEATHER ALERT • SJCC', a.message);
+                        }
+                    });
                 } else {
-                    payload.createdAt = new Date().toISOString();
-                    await addDoc(collection(state.db, collectionName), payload);
-                    showToast('Added successfully.', 'success');
+                    alerts.forEach((a) => notifiedWeatherIds.add(a.id));
+                    weatherAlertsInitialLoadDone = true;
                 }
-                closeCrudModal();
+
+                state.data.weatherAlerts = alerts;
+                renderNotices();
             } catch (err) {
-                console.error('Save failed:', err);
-                showToast(err.message || 'Could not save item.', 'error');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Save';
+                console.warn('Weather alert fetch failed:', err);
             }
-        };
-
-        window.toggleNoticeActive = async function(docId, nextActive) {
-            if (!state.firebaseReady || !state.db) return;
-            try {
-                await updateDoc(doc(state.db, 'notices', docId), { active: Boolean(nextActive) });
-                showToast(nextActive ? 'Notice activated.' : 'Notice hidden.', 'success');
-            } catch (err) {
-                console.error('Toggle failed:', err);
-                showToast(err.message || 'Could not update notice.', 'error');
-            }
-        };
-
-        window.requestDelete = function(collectionName, docId) {
-            if (!state.currentAdmin) {
-                openLoginModal();
-                return;
-            }
-            state.pendingDelete = { collectionName, docId };
-            document.getElementById('confirm-modal')?.classList.remove('hidden');
-            lucide.createIcons();
-        };
-
-        window.closeConfirmModal = function() {
-            state.pendingDelete = null;
-            document.getElementById('confirm-modal')?.classList.add('hidden');
-        };
-
-        document.getElementById('confirm-delete-btn')?.addEventListener('click', async () => {
-            if (!state.firebaseReady || !state.db || !state.pendingDelete) return;
-            const { collectionName, docId } = state.pendingDelete;
-            const btn = document.getElementById('confirm-delete-btn');
-            btn.disabled = true;
-            btn.textContent = 'Deleting...';
-            try {
-                await deleteDoc(doc(state.db, collectionName, docId));
-                showToast('Deleted.', 'success');
-                closeConfirmModal();
-            } catch (err) {
-                console.error('Delete failed:', err);
-                showToast(err.message || 'Could not delete item.', 'error');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Delete';
-            }
-        });
-
-        function renderAdminSubView() {
-            const container = document.getElementById('admin-subview-container');
-            if (!container) return;
-
-            document.querySelectorAll('.admin-subtab').forEach(btn => {
-                const active = btn.dataset.admintab === state.activeAdminTab;
-                btn.classList.toggle('border-sjcc-navy', active);
-                btn.classList.toggle('text-sjcc-navy', active);
-                btn.classList.toggle('border-transparent', !active);
-                btn.classList.toggle('text-slate-500', !active);
-            });
-
-            const tab = state.activeAdminTab;
-            if (tab === 'admins') {
-                container.innerHTML = `
-                    <div class="space-y-4">
-                        <h3 class="text-lg font-bold text-slate-900">Manage Administrators</h3>
-                        <p class="text-sm text-slate-600">
-                            Admin accounts are managed server-side via <strong>Firebase Authentication</strong> and verified against Firestore <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">/roles/{uid}</code> (<code class="font-mono text-xs">admin: true</code>).
-                        </p>
-                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 space-y-1.5">
-                            <p><strong>Login format:</strong> Enter a username (e.g., <code class="font-mono">omt</code>) and <code class="font-mono">${escapeHtml(DEFAULT_ADMIN_DOMAIN)}</code> is appended automatically, or enter a full email.</p>
-                            <p><strong>Signed in as:</strong> ${escapeHtml(state.currentAdmin?.email || 'Unknown')}</p>
-                        </div>
-                    </div>
-                `;
-                return;
-            }
-
-            const colMap = {
-                notices: { label: 'Urgent Ribbon Notices', addText: 'Add Notice' },
-                events: { label: 'Calendar Events', addText: 'Add Event' },
-                schedules: { label: 'Schedules', addText: 'Add Block' },
-                staff: { label: 'Staff Directory', addText: 'Add Staff' },
-                resources: { label: 'Resources', addText: 'Add Resource' }
-            };
-            const meta = colMap[tab] || colMap.notices;
-            const rows = state.data[tab] || [];
-
-            container.innerHTML = `
-                <div class="flex items-center justify-between gap-4 mb-4">
-                    <h3 class="text-lg font-bold text-slate-900">${escapeHtml(meta.label)} (${rows.length})</h3>
-                    <button onclick="openCrudModal('${tab}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition">
-                        <i data-lucide="plus" class="w-4 h-4"></i> ${escapeHtml(meta.addText)}
-                    </button>
-                </div>
-                ${rows.length === 0 ? emptyStateHtml('inbox', 'No entries yet.', 'Use the button above to create your first record.') : `
-                    <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
-                        ${rows.map(item => {
-                            const title = item.title || item.name || item.message || item.id;
-                            const subtitle = item.date || item.role || item.day || item.category || item.severity || '';
-                            return `
-                                <div class="p-3.5 flex items-center justify-between gap-3 bg-white hover:bg-slate-50">
-                                    <div class="min-w-0">
-                                        <p class="font-semibold text-slate-900 truncate">${escapeHtml(title)}</p>
-                                        ${subtitle ? `<p class="text-xs text-slate-500 truncate">${escapeHtml(subtitle)}</p>` : ''}
-                                    </div>
-                                    <div class="flex items-center gap-1 shrink-0">
-                                        ${tab === 'notices' ? `
-                                            <button onclick="toggleNoticeActive('${item.id}', ${item.active === false ? 'true' : 'false'})" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${item.active === false ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-700'}">
-                                                ${item.active === false ? 'Hidden' : 'Active'}
-                                            </button>
-                                        ` : ''}
-                                        <button onclick="openCrudModal('${tab}', '${item.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-sjcc-navy"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                                        <button onclick="requestDelete('${tab}', '${item.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                `}
-            `;
-            lucide.createIcons();
         }
-
-        function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        window.switchTab = function(tabName) {
-            const validTabs = ['calendar', 'schedules', 'staff', 'resources', 'trimet', 'settings', 'admin'];
-            const nextTab = validTabs.includes(tabName) ? tabName : 'calendar';
-
-            if (nextTab === 'admin' && !state.currentAdmin) {
-                openLoginModal();
-                return;
-            }
-
-            state.activeTab = nextTab;
-
-            document.querySelectorAll('.tab-view').forEach((section) => {
-                section.classList.toggle('hidden', section.id !== `view-${nextTab}`);
-            });
-
-            document.querySelectorAll('#main-nav .nav-tab').forEach((btn) => {
-                const isActive = btn.dataset.tab === nextTab;
-                btn.classList.toggle('border-amber-400', isActive);
-                btn.classList.toggle('text-white', isActive);
-                btn.classList.toggle('border-transparent', !isActive);
-                btn.classList.toggle('text-slate-300', !isActive);
-            });
-
-            if (nextTab === 'admin' && state.currentAdmin) {
-                renderAdminSubView();
-            } else if (nextTab === 'trimet') {
-                renderTrimetTracker();
-            } else if (nextTab === 'settings') {
-                renderSettingsView();
-            }
-            lucide.createIcons();
-        };
-
-        function openTrimetRouteDropdown() {
-            filterTrimetRoutes();
-            document.getElementById('trimet-route-dropdown')?.classList.remove('hidden');
-        }
-
-        window.openTrimetRouteDropdown = openTrimetRouteDropdown;
-
-        // Close the TriMet route dropdown when clicking outside the search wrapper
-        document.addEventListener('click', (event) => {
-            const searchInput = document.getElementById('trimet-route-search');
-            const dropdown = document.getElementById('trimet-route-dropdown');
-            if (!searchInput || !dropdown) return;
-            const clickedInside = searchInput.contains(event.target) || dropdown.contains(event.target);
-            if (!clickedInside) {
-                dropdown.classList.add('hidden');
-            }
-        });
-
-        window.filterTrimetRoutes = function() {
-            const input = document.getElementById('trimet-route-search');
-            const dropdown = document.getElementById('trimet-route-dropdown');
-            if (!input || !dropdown) return;
-
-            const q = input.value.trim().toLowerCase();
-            const matches = TRIMET_CATALOG.filter((item) =>
-                !q || item.route.toLowerCase().includes(q) || item.name.toLowerCase().includes(q)
-            );
-
-            if (matches.length === 0) {
-                dropdown.innerHTML = '<div class="px-3.5 py-2.5 text-xs text-slate-500">No matching TriMet routes.</div>';
-            } else {
-                dropdown.innerHTML = matches.map((item) => `
-                    <button type="button" onclick="selectTrimetRoute('${escapeHtml(item.route)}', '${escapeHtml(item.name)}')" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center justify-between gap-2 text-sm">
-                        <span class="font-bold text-sjcc-navy">${escapeHtml(item.route)}</span>
-                        <span class="text-xs text-slate-500 truncate">${escapeHtml(item.name)}</span>
-                    </button>
-                `).join('');
-            }
-            dropdown.classList.remove('hidden');
-        };
-
-        window.selectTrimetRoute = function(route, name) {
-            const hiddenInput = document.getElementById('trimet-route-input');
-            const searchInput = document.getElementById('trimet-route-search');
-            const dropdown = document.getElementById('trimet-route-dropdown');
-            if (hiddenInput) hiddenInput.value = route;
-            if (searchInput) searchInput.value = `${route} — ${name}`;
-            dropdown?.classList.add('hidden');
-        };
-
-        window.addTrimetRoute = function(event) {
-            event.preventDefault();
-            const route = (document.getElementById('trimet-route-input')?.value || '').trim().toUpperCase();
-            const label = (document.getElementById('trimet-label-input')?.value || '').trim();
-            if (!route) {
-                showToast('Please select a TriMet route from the search list.', 'warning');
-                return;
-            }
-            if (!state.trimetRoutes.some((r) => r.route === route)) {
-                state.trimetRoutes.push({ route, label });
-                saveTrimetRoutes();
-            }
-            document.getElementById('trimet-route-input').value = '';
-            document.getElementById('trimet-route-search').value = '';
-            document.getElementById('trimet-label-input').value = '';
-            renderTrimetTracker();
-            refreshTrimetRoutes(true);
-        };
-
-        window.removeTrimetRoute = function(route) {
-            state.trimetRoutes = state.trimetRoutes.filter((r) => r.route !== route);
-            saveTrimetRoutes();
-            renderTrimetTracker();
-        };
-
-        window.locateUserForTrimet = function(shouldRefresh = true) {
-            const statusEl = document.getElementById('trimet-location-status');
-            if (!navigator.geolocation) {
-                if (statusEl) statusEl.textContent = 'Geolocation is not supported in this browser.';
-                return;
-            }
-            if (statusEl) statusEl.textContent = 'Finding your location...';
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    state.trimetUserCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-                    if (statusEl) {
-                        statusEl.textContent = `Location set (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`;
-                    }
-                    // Always gather suggested stops nearby once location is available
-                    fetchSuggestedTrimetStops();
-                    if (shouldRefresh) refreshTrimetRoutes(false);
-                },
-                (err) => {
-                    if (statusEl) statusEl.textContent = `Location unavailable: ${err.message}`;
-                    renderTrimetTracker();
-                },
-                { enableHighAccuracy: true, timeout: 10000 }
-            );
-        };
 
         function haversineMeters(lat1, lon1, lat2, lon2) {
-            const toRad = (d) => (d * Math.PI) / 180;
             const R = 6371000;
+            const toRad = (deg) => (deg * Math.PI) / 180;
             const dLat = toRad(lat2 - lat1);
             const dLon = toRad(lon2 - lon1);
-            const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-            return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            const a =
+                Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         }
 
-        async function fetchTrimetJson(urls, label) {
-            let lastError = null;
+        async function fetchTrimetJson(urls, label = 'TriMet request') {
+            let lastErr = null;
             for (const url of urls) {
                 try {
-                    const res = await fetch(url, { mode: 'cors' });
-                    if (!res.ok) {
-                        lastError = new Error(`${label} returned HTTP ${res.status}`);
-                        continue;
-                    }
+                    const res = await fetch(url);
+                    if (!res.ok) throw new Error(`${label} failed (${res.status})`);
                     return await res.json();
                 } catch (err) {
-                    lastError = err;
+                    lastErr = err;
                 }
             }
-            const reason = lastError?.message || 'Network/CORS blocked';
-            throw new Error(`${reason} (TriMet API may require a developer appId or be blocked by CORS/network)`);
+            throw lastErr || new Error(`${label} failed.`);
         }
 
         async function fetchSuggestedTrimetStops() {
-            const panel = document.getElementById('trimet-suggested-stops-panel');
-            const listEl = document.getElementById('trimet-suggested-stops-list');
-            const countEl = document.getElementById('trimet-suggested-count');
-            if (!state.trimetUserCoords || !panel || !listEl) return;
-
-            panel.classList.remove('hidden');
+            if (!state.trimetUserCoords || state.trimetSuggestionsLoading) return;
             state.trimetSuggestionsLoading = true;
-            listEl.innerHTML = '<div class="col-span-full text-xs text-slate-500">Finding nearby TriMet stops...</div>';
-
             try {
                 const { lat, lon } = state.trimetUserCoords;
                 const appId = encodeURIComponent(TRIMET_DEFAULT_APP_ID);
-                const stopsUrls = [
-                    `https://developer.trimet.org/ws/V1/stops?ll=${lon},${lat}&meters=1200&appId=${appId}&json=true`,
-                    `https://maps.trimet.org/ws/V1/stops?ll=${lon},${lat}&meters=1200&appId=${appId}&json=true`
+                const urls = [
+                    `https://developer.trimet.org/ws/V1/stops?ll=${lon},${lat}&meters=1200&showRoutes=true&appId=${appId}&json=true`,
+                    `https://maps.trimet.org/ws/V1/stops?ll=${lon},${lat}&meters=1200&showRoutes=true&appId=${appId}&json=true`
                 ];
-                const stopsData = await fetchTrimetJson(stopsUrls, 'Stops lookup');
-                const rawStops = stopsData?.resultSet?.location || [];
-
-                const ranked = rawStops
+                const data = await fetchTrimetJson(urls, 'Nearby stops lookup');
+                const locations = data?.resultSet?.location || [];
+                state.trimetNearbyStops = locations
                     .map((stop) => ({
-                        ...stop,
+                        locid: stop.locid,
+                        desc: stop.desc,
+                        lat: stop.lat,
+                        lng: stop.lng,
                         distanceMeters: Math.round(haversineMeters(lat, lon, stop.lat, stop.lng)),
                         routes: (stop.route || []).map((r) => String(r.route || '').toUpperCase()).filter(Boolean)
                     }))
                     .sort((a, b) => a.distanceMeters - b.distanceMeters)
                     .slice(0, 6);
 
-                state.trimetNearbyStops = ranked;
-                if (countEl) countEl.textContent = ranked.length ? `(${ranked.length} within 1.2 km)` : '';
+                const countEl = document.getElementById('trimet-suggested-count');
+                if (countEl) {
+                    countEl.textContent = state.trimetNearbyStops.length > 0
+                        ? `(${state.trimetNearbyStops.length} closest)`
+                        : '';
+                }
                 renderSuggestedTrimetStops();
             } catch (err) {
                 console.warn('Suggested stops lookup failed:', err);
-                listEl.innerHTML = `<div class="col-span-full text-xs text-amber-800">Could not load nearby stop suggestions: ${escapeHtml(err.message || 'Unknown error')}</div>`;
             } finally {
                 state.trimetSuggestionsLoading = false;
-                lucide.createIcons();
             }
         }
 
@@ -2123,6 +1594,8 @@
             renderSettingsView();
             switchTab('calendar');
             initFirebase();
+            fetchSevereWeatherAlerts();
+            setInterval(fetchSevereWeatherAlerts, WEATHER_POLL_INTERVAL_MS);
             renderTrimetTracker();
             refreshTrimetRoutes(false);
             lucide.createIcons();
