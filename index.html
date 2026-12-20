@@ -41,6 +41,49 @@
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-slide-down { animation: slideDown 0.25s ease-out forwards; }
+
+        /* Dark Mode Theme Overrides */
+        html.dark body {
+            background-color: #0b1220;
+            color: #e2e8f0;
+        }
+        html.dark .bg-white { background-color: #111b2e !important; }
+        html.dark .bg-slate-50,
+        html.dark .bg-slate-50\/70 { background-color: #0f172a !important; }
+        html.dark .bg-slate-100 { background-color: #1e293b !important; }
+        html.dark .bg-slate-200\/80 { background-color: #1e293b !important; }
+        html.dark .hover\:bg-slate-50:hover { background-color: #17233a !important; }
+        html.dark .hover\:bg-slate-100:hover { background-color: #1e293b !important; }
+        html.dark .hover\:bg-slate-200:hover { background-color: #334155 !important; }
+
+        html.dark .text-slate-900 { color: #f8fafc !important; }
+        html.dark .text-slate-800 { color: #e2e8f0 !important; }
+        html.dark .text-slate-700 { color: #cbd5e1 !important; }
+        html.dark .text-slate-600 { color: #94a3b8 !important; }
+        html.dark .text-slate-500 { color: #94a3b8 !important; }
+        html.dark .text-sjcc-navy { color: #93c5fd !important; }
+        html.dark .text-sjcc-blue { color: #60a5fa !important; }
+
+        html.dark .border-slate-100,
+        html.dark .border-slate-200,
+        html.dark .border-slate-200\/80,
+        html.dark .border-slate-200\/90,
+        html.dark .border-slate-300 { border-color: #24324a !important; }
+        html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #24324a !important; }
+
+        html.dark input,
+        html.dark select,
+        html.dark textarea {
+            background-color: #0f172a !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+        html.dark input::placeholder,
+        html.dark textarea::placeholder { color: #64748b !important; }
+        html.dark footer {
+            background-color: #0f172a !important;
+            border-color: #1e293b !important;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -95,6 +138,11 @@
 
                 <!-- Right Actions: Admin Login / Status -->
                 <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="enable-alerts-btn" onclick="requestNotificationPermission()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium text-xs transition border border-white/15" title="Enable push/local alerts">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline" id="enable-alerts-label">Alerts</span>
+                    </button>
+
                     <span id="connection-status" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white/10 text-slate-200">
                         <span class="w-2 h-2 rounded-full bg-slate-400" id="status-dot"></span>
                         <span id="status-text">Connecting...</span>
@@ -130,6 +178,10 @@
                 <button data-tab="trimet" onclick="switchTab('trimet')" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap">
                     <i data-lucide="bus" class="w-4 h-4"></i>
                     <span>TriMet Bus</span>
+                </button>
+                <button data-tab="settings" onclick="switchTab('settings')" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap">
+                    <i data-lucide="sliders" class="w-4 h-4"></i>
+                    <span>Settings</span>
                 </button>
                 <button data-tab="admin" id="admin-nav-tab" onclick="switchTab('admin')" class="nav-tab hidden items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 text-amber-300 border-transparent hover:text-amber-200 transition whitespace-nowrap ml-auto">
                     <i data-lucide="settings" class="w-4 h-4"></i>
@@ -315,6 +367,57 @@
             <div id="trimet-routes-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
+        <!-- SECTION: USER SETTINGS -->
+        <section id="view-settings" class="tab-view hidden space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">User Settings</h2>
+                <p class="text-sm text-slate-500 mt-1">Choose which notifications you want to receive on this device. Preferences are saved using cookies (with local storage fallback for the Android app).</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6 max-w-2xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Notification Permission</h3>
+                        <p id="settings-permission-status" class="text-xs text-slate-500 mt-0.5">Checking device permission status...</p>
+                    </div>
+                    <button type="button" onclick="requestNotificationPermission()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                        <i data-lucide="bell" class="w-4 h-4"></i> Enable Notifications
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <label class="flex items-start justify-between gap-4 cursor-pointer p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+                        <div>
+                            <div class="text-sm font-bold text-slate-900">Urgent Alerts &amp; Notices</div>
+                            <p class="text-xs text-slate-500 mt-0.5">Receive notifications when admins post or update urgent ribbons, warnings, or campus notices.</p>
+                        </div>
+                        <input type="checkbox" id="pref-notif-alerts" onchange="saveNotificationPreferences()" class="mt-1 w-5 h-5 rounded border-slate-300 text-sjcc-navy focus:ring-sjcc-navy shrink-0">
+                    </label>
+
+                    <label class="flex items-start justify-between gap-4 cursor-pointer p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+                        <div>
+                            <div class="text-sm font-bold text-slate-900">Schedule Changes</div>
+                            <p class="text-xs text-slate-500 mt-0.5">Receive notifications when a daily or weekly schedule block is added or updated.</p>
+                        </div>
+                        <input type="checkbox" id="pref-notif-schedules" onchange="saveNotificationPreferences()" class="mt-1 w-5 h-5 rounded border-slate-300 text-sjcc-navy focus:ring-sjcc-navy shrink-0">
+                    </label>
+
+                    <label class="flex items-start justify-between gap-4 cursor-pointer p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+                        <div>
+                            <div class="text-sm font-bold text-slate-900">Dark Mode</div>
+                            <p class="text-xs text-slate-500 mt-0.5">Switch the portal to a low-light dark theme. Saved across web and Android.</p>
+                        </div>
+                        <input type="checkbox" id="pref-dark-mode" onchange="toggleDarkMode(this.checked)" class="mt-1 w-5 h-5 rounded border-slate-300 text-sjcc-navy focus:ring-sjcc-navy shrink-0">
+                    </label>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>Stored in cookies <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">sjcc_notif_prefs_v1</code> &amp; <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">sjcc_theme_v1</code></span>
+                    <span id="settings-saved-indicator" class="text-emerald-600 font-semibold hidden">Saved</span>
+                </div>
+            </div>
+        </section>
+
         <!-- SECTION: ADMIN PANEL -->
         <section id="view-admin" class="tab-view hidden space-y-6">
             <div class="bg-sjcc-navy text-white rounded-2xl p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -440,8 +543,12 @@
         const DEFAULT_ADMIN_DOMAIN = '@jobcorps.org';
         const TRIMET_STORAGE_KEY = 'sjcc_trimet_routes_v2';
         const TRIMET_DEFAULT_APP_ID = '22C2586208995E04C817028EB';
+        const ALERTS_ENABLED_KEY = 'sjcc_alerts_enabled_v1';
+        const NOTIF_PREFS_COOKIE = 'sjcc_notif_prefs_v1';
+        const THEME_COOKIE = 'sjcc_theme_v1';
+        let notifIdCounter = Math.floor(Date.now() % 100000);
+        const initialSnapshotLoaded = { notices: false, schedules: false };
 
-        // Comprehensive TriMet catalog (buses, FX, MAX, Streetcar) for instant search
         const TRIMET_CATALOG = [
             { route: '4', name: 'Division / Fessenden' },
             { route: '6', name: 'Martin Luther King Jr Blvd' },
@@ -668,6 +775,9 @@
                     onSnapshot(
                         collection(state.db, colName),
                         (snap) => {
+                            if (colName === 'notices' || colName === 'schedules') {
+                                handleRealtimeAlerts(colName, snap);
+                            }
                             state.data[colName] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
                             blocked.delete(colName);
                             if (rulesBanner && blockedEl) {
@@ -739,12 +849,242 @@
             lucide.createIcons();
         }
 
-        window.openLoginModal = function() {
-            const errEl = document.getElementById('login-error');
-            if (errEl) {
-                errEl.classList.add('hidden');
-                errEl.textContent = '';
+        function getCapacitorLocalNotifications() {
+            return window.Capacitor?.Plugins?.LocalNotifications || null;
+        }
+
+        function isAlertsEnabled() {
+            try {
+                return localStorage.getItem(ALERTS_ENABLED_KEY) === 'true';
+            } catch {
+                return false;
             }
+        }
+
+        function setCookie(name, value, days = 365) {
+            try {
+                const maxAge = days * 24 * 60 * 60;
+                document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; SameSite=Lax`;
+            } catch (err) {
+                console.warn('Cookie write failed:', err);
+            }
+        }
+
+        function getCookie(name) {
+            try {
+                const target = `${encodeURIComponent(name)}=`;
+                const parts = document.cookie.split(';');
+                for (let part of parts) {
+                    const trimmed = part.trim();
+                    if (trimmed.startsWith(target)) {
+                        return decodeURIComponent(trimmed.slice(target.length));
+                    }
+                }
+            } catch (err) {
+                console.warn('Cookie read failed:', err);
+            }
+            return null;
+        }
+
+        function getSavedTheme() {
+            try {
+                const saved = getCookie(THEME_COOKIE) || localStorage.getItem(THEME_COOKIE);
+                return saved === 'dark' ? 'dark' : 'light';
+            } catch {
+                return 'light';
+            }
+        }
+
+        function applyTheme(theme) {
+            const isDark = theme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            const darkEl = document.getElementById('pref-dark-mode');
+            if (darkEl) darkEl.checked = isDark;
+        }
+
+        window.toggleDarkMode = function(enabled) {
+            const theme = enabled ? 'dark' : 'light';
+            applyTheme(theme);
+            setCookie(THEME_COOKIE, theme, 365);
+            try {
+                localStorage.setItem(THEME_COOKIE, theme);
+            } catch {}
+            const savedEl = document.getElementById('settings-saved-indicator');
+            if (savedEl) {
+                savedEl.classList.remove('hidden');
+                setTimeout(() => savedEl.classList.add('hidden'), 1800);
+            }
+            showToast(enabled ? 'Dark mode enabled.' : 'Light mode enabled.', 'success');
+        };
+
+        function getNotificationPreferences() {
+            const defaults = { alerts: true, schedules: true };
+            try {
+                const raw = getCookie(NOTIF_PREFS_COOKIE) || localStorage.getItem(NOTIF_PREFS_COOKIE);
+                if (!raw) return defaults;
+                const parsed = JSON.parse(raw);
+                return {
+                    alerts: parsed.alerts !== false,
+                    schedules: parsed.schedules !== false
+                };
+            } catch {
+                return defaults;
+            }
+        }
+
+        window.saveNotificationPreferences = function() {
+            const alertsEl = document.getElementById('pref-notif-alerts');
+            const schedulesEl = document.getElementById('pref-notif-schedules');
+            const prefs = {
+                alerts: alertsEl ? Boolean(alertsEl.checked) : true,
+                schedules: schedulesEl ? Boolean(schedulesEl.checked) : true
+            };
+            const serialized = JSON.stringify(prefs);
+            setCookie(NOTIF_PREFS_COOKIE, serialized, 365);
+            try {
+                localStorage.setItem(NOTIF_PREFS_COOKIE, serialized);
+            } catch {}
+
+            const savedEl = document.getElementById('settings-saved-indicator');
+            if (savedEl) {
+                savedEl.classList.remove('hidden');
+                setTimeout(() => savedEl.classList.add('hidden'), 1800);
+            }
+            showToast('Notification preferences saved.', 'success');
+        };
+
+        function renderSettingsView() {
+            const prefs = getNotificationPreferences();
+            const alertsEl = document.getElementById('pref-notif-alerts');
+            const schedulesEl = document.getElementById('pref-notif-schedules');
+            const darkEl = document.getElementById('pref-dark-mode');
+            const statusEl = document.getElementById('settings-permission-status');
+            if (alertsEl) alertsEl.checked = prefs.alerts;
+            if (schedulesEl) schedulesEl.checked = prefs.schedules;
+            if (darkEl) darkEl.checked = getSavedTheme() === 'dark';
+            if (statusEl) {
+                statusEl.textContent = isAlertsEnabled()
+                    ? 'Notifications are enabled on this device.'
+                    : 'Notifications are not enabled yet. Tap Enable Notifications to grant permission.';
+            }
+        }
+
+        function updateAlertsButtonUI() {
+            const btn = document.getElementById('enable-alerts-btn');
+            const label = document.getElementById('enable-alerts-label');
+            if (!btn) return;
+            const enabled = isAlertsEnabled();
+            btn.classList.toggle('bg-emerald-500/20', enabled);
+            btn.classList.toggle('border-emerald-400/40', enabled);
+            btn.classList.toggle('text-emerald-200', enabled);
+            if (label) label.textContent = enabled ? 'Alerts On' : 'Alerts';
+        }
+
+        window.requestNotificationPermission = async function() {
+            const capNotif = getCapacitorLocalNotifications();
+            try {
+                if (capNotif) {
+                    const perm = await capNotif.requestPermissions();
+                    if (perm?.display === 'granted') {
+                        localStorage.setItem(ALERTS_ENABLED_KEY, 'true');
+                        updateAlertsButtonUI();
+                        renderSettingsView();
+                        showToast('Android app notifications enabled for alerts & schedule changes.', 'success');
+                    } else {
+                        localStorage.setItem(ALERTS_ENABLED_KEY, 'false');
+                        updateAlertsButtonUI();
+                        renderSettingsView();
+                        showToast('Notification permission was denied in Android settings.', 'warning');
+                    }
+                    return;
+                }
+
+                if ('Notification' in window) {
+                    const result = await Notification.requestPermission();
+                    if (result === 'granted') {
+                        localStorage.setItem(ALERTS_ENABLED_KEY, 'true');
+                        updateAlertsButtonUI();
+                        renderSettingsView();
+                        showToast('Notifications enabled for alerts & schedule changes.', 'success');
+                    } else {
+                        localStorage.setItem(ALERTS_ENABLED_KEY, 'false');
+                        updateAlertsButtonUI();
+                        renderSettingsView();
+                        showToast('Notifications were blocked by the browser.', 'warning');
+                    }
+                } else {
+                    showToast('Notifications are not supported on this device.', 'warning');
+                }
+            } catch (err) {
+                console.warn('Notification permission error:', err);
+                showToast('Could not enable notifications on this device.', 'error');
+            }
+        };
+
+        async function sendPortalNotification(title, body) {
+            if (!isAlertsEnabled()) return;
+            const capNotif = getCapacitorLocalNotifications();
+            try {
+                if (capNotif) {
+                    notifIdCounter += 1;
+                    await capNotif.schedule({
+                        notifications: [
+                            {
+                                id: notifIdCounter,
+                                title: String(title || 'SJCC Portal Alert'),
+                                body: String(body || ''),
+                                schedule: { at: new Date(Date.now() + 250) },
+                                smallIcon: 'ic_stat_icon_config_sample'
+                            }
+                        ]
+                    });
+                    return;
+                }
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification(String(title || 'SJCC Portal Alert'), {
+                        body: String(body || '')
+                    });
+                }
+            } catch (err) {
+                console.warn('Failed to send notification:', err);
+            }
+        }
+
+        function handleRealtimeAlerts(colName, snap) {
+            // Skip the initial data load so users aren't spammed with old alerts on open
+            if (!initialSnapshotLoaded[colName]) {
+                initialSnapshotLoaded[colName] = true;
+                return;
+            }
+            const prefs = getNotificationPreferences();
+            snap.docChanges().forEach((change) => {
+                if (change.type !== 'added' && change.type !== 'modified') return;
+                const data = change.doc.data() || {};
+
+                if (colName === 'notices') {
+                    if (!prefs.alerts || data.active === false) return;
+                    const severityLabel = data.severity === 'urgent'
+                        ? 'URGENT ALERT'
+                        : data.severity === 'warning'
+                            ? 'Campus Warning'
+                            : 'Campus Notice';
+                    sendPortalNotification(
+                        `${severityLabel} • SJCC`,
+                        data.message || 'A new alert has been posted.'
+                    );
+                } else if (colName === 'schedules') {
+                    if (!prefs.schedules) return;
+                    const verb = change.type === 'added' ? 'New Schedule Block' : 'Schedule Updated';
+                    const when = [data.day, data.startTime].filter(Boolean).join(' • ');
+                    sendPortalNotification(
+                        `${verb} • SJCC`,
+                        `${data.title || 'Schedule item'}${when ? ` (${when})` : ''}`
+                    );
+                }
+            });
+        }
+
+        window.openLoginModal = function() {
             document.getElementById('login-modal')?.classList.remove('hidden');
         };
 
@@ -1311,7 +1651,7 @@
         }
 
         window.switchTab = function(tabName) {
-            const validTabs = ['calendar', 'schedules', 'staff', 'resources', 'trimet', 'admin'];
+            const validTabs = ['calendar', 'schedules', 'staff', 'resources', 'trimet', 'settings', 'admin'];
             const nextTab = validTabs.includes(tabName) ? tabName : 'calendar';
 
             if (nextTab === 'admin' && !state.currentAdmin) {
@@ -1337,6 +1677,8 @@
                 renderAdminSubView();
             } else if (nextTab === 'trimet') {
                 renderTrimetTracker();
+            } else if (nextTab === 'settings') {
+                renderSettingsView();
             }
             lucide.createIcons();
         };
@@ -1686,19 +2028,26 @@
                     ? `<p class="text-xs text-slate-500">${state.trimetUserCoords ? 'No nearby stops found within 1.6 km for this route.' : 'Enable location to find the closest stops for this route.'}</p>`
                     : stops.map((stop) => {
                         const arrivals = (state.trimetArrivals[String(stop.locid)] || [])
-                            .filter((a) => String(a.route || '').toUpperCase() === route)
+                            .filter((a) => String(a.route || '').toUpperCase() === route || String(a.shortSign || '').toUpperCase().includes(route))
                             .slice(0, 3);
 
                         const arrivalLines = arrivals.length === 0
                             ? '<div class="text-xs text-slate-400">No upcoming arrivals reported</div>'
                             : arrivals.map((a) => {
-                                const targetMs = a.estimated || a.scheduled;
-                                const mins = targetMs ? Math.max(0, Math.round((targetMs - Date.now()) / 60000)) : null;
-                                const timeLabel = mins === null ? 'Scheduled' : (mins === 0 ? 'Due' : `${mins} min`);
+                                const rawTarget = a.estimated || a.scheduled;
+                                const targetMs = typeof rawTarget === 'number'
+                                    ? rawTarget
+                                    : (rawTarget ? new Date(rawTarget).getTime() : NaN);
+                                const hasValidTime = Number.isFinite(targetMs);
+                                const mins = hasValidTime ? Math.max(0, Math.round((targetMs - Date.now()) / 60000)) : null;
+                                const timeLabel = !hasValidTime
+                                    ? 'Scheduled'
+                                    : (mins === 0 ? 'Due now' : `${mins} min`);
+                                const statusTag = a.estimated ? 'Live' : 'Sched';
                                 return `
                                     <div class="flex items-center justify-between gap-2 text-xs py-1 border-t border-slate-100 first:border-t-0">
                                         <span class="text-slate-700 truncate">${escapeHtml(a.shortSign || a.dir || 'Inbound')}</span>
-                                        <span class="font-bold text-sjcc-navy shrink-0">${escapeHtml(timeLabel)}</span>
+                                        <span class="font-bold text-sjcc-navy shrink-0">${escapeHtml(timeLabel)} <span class="font-normal text-[10px] ${a.estimated ? 'text-emerald-600' : 'text-slate-400'}">${statusTag}</span></span>
                                     </div>
                                 `;
                             }).join('');
@@ -1762,12 +2111,16 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            // Apply saved light/dark theme immediately
+            applyTheme(getSavedTheme());
             // Default the Schedules filter dropdown to today's day of the week
             const scheduleFilter = document.getElementById('schedule-day-filter');
             if (scheduleFilter) {
                 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
                 scheduleFilter.value = days[new Date().getDay()];
             }
+            updateAlertsButtonUI();
+            renderSettingsView();
             switchTab('calendar');
             initFirebase();
             renderTrimetTracker();
