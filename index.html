@@ -43,6 +43,18 @@
         html.dark .text-slate-900, html.dark .text-slate-800 { color: #f1f5f9 !important; }
         html.dark .text-slate-700, html.dark .text-slate-600 { color: #cbd5e1 !important; }
         html.dark .text-slate-500 { color: #94a3b8 !important; }
+        html.dark .text-sjcc-navy { color: #93c5fd !important; }
+        html.dark .text-emerald-700 { color: #6ee7b7 !important; }
+        html.dark .text-blue-600 { color: #60a5fa !important; }
+        html.dark .text-red-700 { color: #fca5a5 !important; }
+        html.dark .text-amber-800 { color: #fde68a !important; }
+        html.dark .bg-blue-100 { background-color: rgba(30, 58, 138, 0.55) !important; color: #bfdbfe !important; }
+        html.dark .bg-emerald-100 { background-color: rgba(6, 78, 59, 0.65) !important; color: #a7f3d0 !important; }
+        html.dark .bg-emerald-50 { background-color: rgba(6, 78, 59, 0.45) !important; color: #6ee7b7 !important; }
+        html.dark .bg-red-100 { background-color: rgba(127, 29, 29, 0.55) !important; color: #fecaca !important; }
+        html.dark .bg-amber-50 { background-color: rgba(120, 53, 15, 0.45) !important; color: #fde68a !important; }
+        html.dark .bg-slate-200 { background-color: #1e293b !important; color: #e2e8f0 !important; }
+        html.dark .border-sjcc-navy { border-color: #60a5fa !important; }
         html.dark input, html.dark select, html.dark textarea {
             background-color: #0f172a !important;
             color: #f8fafc !important;
@@ -62,10 +74,15 @@
     <header class="bg-sjcc-navy text-white shadow-md sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <img src="images.png" alt="Springdale Job Corps Center Logo" onerror="this.style.display='none'" class="w-10 h-10 rounded-xl object-contain bg-white/95 p-0.5 shrink-0 shadow-sm" />
-                <div class="min-w-0">
-                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Springdale Job Corps Center</h1>
-                    <p class="text-[11px] text-slate-300 truncate">Student &amp; Staff Campus Portal</p>
+                <div class="flex items-center gap-3 min-w-0">
+                    <img src="images.png" alt="Springdale Job Corps Center Logo" onload="const fb=this.nextElementSibling;if(fb)fb.classList.add('hidden');" onerror="this.style.display='none';const fb=this.nextElementSibling;if(fb)fb.classList.remove('hidden');" class="w-10 h-10 rounded-xl object-contain bg-white/95 p-0.5 shrink-0 shadow-sm" />
+                    <div class="hidden w-10 h-10 rounded-xl bg-white/95 text-sjcc-navy flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+                        <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                    </div>
+                    <div class="min-w-0 leading-tight">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Springdale Job Corps Center</h1>
+                        <p class="text-[11px] text-slate-300 truncate">Student &amp; Staff Campus Portal</p>
+                    </div>
                 </div>
             </div>
 
