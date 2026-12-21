@@ -1,446 +1,292 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Springdale Job Corps Center | Portal</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Springdale Job Corps Center Portal</title>
+    <link rel="icon" type="image/png" href="images.png" />
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
                     colors: {
                         sjcc: {
                             navy: '#0f2942',
                             navyDark: '#091b2c',
-                            blue: '#1d4ed8',
-                            gold: '#d97706',
+                            gold: '#eab308',
                             slate: '#f8fafc'
                         }
                     }
                 }
             }
-        }
+        };
     </script>
+
+    <!-- Inter Font & Lucide Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+
     <style>
-        body { font-family: 'Inter', system-ui, sans-serif; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-slide-down { animation: slideDown 0.25s ease-out forwards; }
-
-        /* Dark Mode Theme Overrides */
-        html.dark body {
-            background-color: #0b1220;
-            color: #e2e8f0;
-        }
-        html.dark .bg-white { background-color: #111b2e !important; }
-        html.dark .bg-slate-50,
-        html.dark .bg-slate-50\/70 { background-color: #0f172a !important; }
+        html, body { font-family: 'Inter', system-ui, sans-serif; }
+        /* Dark Mode Overrides */
+        html.dark body { background-color: #0b1120 !important; color: #e2e8f0 !important; }
+        html.dark .bg-white { background-color: #131c31 !important; }
+        html.dark .bg-slate-50, html.dark .bg-slate-50\/70 { background-color: #0f172a !important; }
         html.dark .bg-slate-100 { background-color: #1e293b !important; }
-        html.dark .bg-slate-200\/80 { background-color: #1e293b !important; }
-        html.dark .hover\:bg-slate-50:hover { background-color: #17233a !important; }
-        html.dark .hover\:bg-slate-100:hover { background-color: #1e293b !important; }
-        html.dark .hover\:bg-slate-200:hover { background-color: #334155 !important; }
-
-        html.dark .text-slate-900 { color: #f8fafc !important; }
-        html.dark .text-slate-800 { color: #e2e8f0 !important; }
-        html.dark .text-slate-700 { color: #cbd5e1 !important; }
-        html.dark .text-slate-600 { color: #94a3b8 !important; }
+        html.dark .border-slate-200, html.dark .border-slate-100 { border-color: #26334d !important; }
+        html.dark .text-slate-900, html.dark .text-slate-800 { color: #f1f5f9 !important; }
+        html.dark .text-slate-700, html.dark .text-slate-600 { color: #cbd5e1 !important; }
         html.dark .text-slate-500 { color: #94a3b8 !important; }
-        html.dark .text-sjcc-navy { color: #93c5fd !important; }
-        html.dark .text-sjcc-blue { color: #60a5fa !important; }
-
-        html.dark .border-slate-100,
-        html.dark .border-slate-200,
-        html.dark .border-slate-200\/80,
-        html.dark .border-slate-200\/90,
-        html.dark .border-slate-300 { border-color: #24324a !important; }
-        html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #24324a !important; }
-
-        html.dark input,
-        html.dark select,
-        html.dark textarea {
+        html.dark input, html.dark select, html.dark textarea {
             background-color: #0f172a !important;
-            color: #f1f5f9 !important;
+            color: #f8fafc !important;
             border-color: #334155 !important;
         }
-        html.dark input::placeholder,
-        html.dark textarea::placeholder { color: #64748b !important; }
-        html.dark footer {
-            background-color: #0f172a !important;
-            border-color: #1e293b !important;
-        }
+        html.dark .modal-surface { background-color: #131c31 !important; border-color: #26334d !important; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-    <!-- ========================================== -->
-    <!-- 1. URGENT RIBBON NOTICES BANNER (TOP)      -->
-    <!-- ========================================== -->
-    <div id="urgent-ribbons-container" class="w-full z-50"></div>
+    <!-- Urgent Ribbon Notices -->
+    <div id="urgent-ribbon-container" class="w-full z-40"></div>
 
-    <!-- ========================================== -->
-    <!-- FIREBASE NOT CONFIGURED NOTICE (IF NEEDED) -->
-    <!-- ========================================== -->
-    <div id="firebase-warning-banner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-sm">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-                <i data-lucide="database" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                <span><strong>Firebase not connected yet:</strong> Check that <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs">firebase-config.js</code> is in the same folder as <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs">index.html</code> and served over <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs">http(s)://</code> (like GitHub Pages).</span>
-            </div>
-            <button onclick="document.getElementById('firebase-warning-banner').classList.add('hidden')" class="text-xs font-semibold text-amber-700 hover:text-amber-900 underline shrink-0">Dismiss</button>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- FIRESTORE PERMISSIONS BANNER (IF BLOCKED)  -->
-    <!-- ========================================== -->
-    <div id="firestore-rules-banner" class="hidden bg-red-50 border-b border-red-200 text-red-900 px-4 py-3 text-sm">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-                <i data-lucide="shield-alert" class="w-4 h-4 text-red-600 shrink-0"></i>
-                <span><strong>Firestore Permissions Blocked:</strong> Your Firebase database rules are denying access to <span id="blocked-collections" class="font-mono font-semibold"></span>. Update your Firestore Rules in the Firebase Console (project <code class="bg-red-100 px-1 py-0.5 rounded font-mono text-xs">ball-54047</code>) to allow read/write access.</span>
-            </div>
-            <button onclick="document.getElementById('firestore-rules-banner').classList.add('hidden')" class="text-xs font-semibold text-red-700 hover:text-red-900 underline shrink-0">Dismiss</button>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- 2. HEADER & NAVIGATION                     -->
-    <!-- ========================================== -->
-    <header class="bg-sjcc-navy text-white shadow-md sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 md:h-20">
-                <!-- Logo / Brand -->
-                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('calendar')">
-                    <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 overflow-hidden">
-                        <img src="images.png" alt="Springdale Job Corps Center Logo" class="w-full h-full object-cover">
-                    </div>
-                    <div>
-                        <h1 class="text-base md:text-lg font-bold tracking-tight leading-tight">Springdale Job Corps Center</h1>
-                        <p class="text-xs text-slate-300 hidden sm:block">Student & Staff Information Portal</p>
-                    </div>
-                </div>
-
-                <!-- Right Actions: Admin Login / Status -->
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <button id="enable-alerts-btn" onclick="requestNotificationPermission()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium text-xs transition border border-white/15" title="Enable push/local alerts">
-                        <i data-lucide="bell" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline" id="enable-alerts-label">Alerts</span>
-                    </button>
-
-                    <span id="connection-status" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white/10 text-slate-200">
-                        <span class="w-2 h-2 rounded-full bg-slate-400" id="status-dot"></span>
-                        <span id="status-text">Connecting...</span>
-                    </span>
-
-                    <div id="auth-actions">
-                        <button onclick="openLoginModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-sm">
-                            <i data-lucide="shield" class="w-4 h-4"></i>
-                            <span>Admin Login</span>
-                        </button>
-                    </div>
+    <!-- Header -->
+    <header class="bg-sjcc-navy text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <img src="images.png" alt="Springdale Job Corps Center Logo" onerror="this.style.display='none'" class="w-10 h-10 rounded-xl object-contain bg-white/95 p-0.5 shrink-0 shadow-sm" />
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Springdale Job Corps Center</h1>
+                    <p class="text-[11px] text-slate-300 truncate">Student &amp; Staff Campus Portal</p>
                 </div>
             </div>
 
-            <!-- Navigation Tabs -->
-            <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0 -mb-px" id="main-nav">
-                <button data-tab="calendar" onclick="switchTab('calendar')" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap">
-                    <i data-lucide="calendar-days" class="w-4 h-4"></i>
-                    <span>Calendar Events</span>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="enablePortalNotifications()" id="header-alerts-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition" title="Enable Alert Notifications">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Alerts</span>
                 </button>
-                <button data-tab="schedules" onclick="switchTab('schedules')" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap">
-                    <i data-lucide="clock" class="w-4 h-4"></i>
-                    <span>Schedules</span>
+                <button type="button" id="admin-auth-btn" onclick="openLoginModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sjcc-gold hover:bg-yellow-400 text-slate-950 text-xs font-bold transition shadow-sm">
+                    <i data-lucide="shield" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Admin</span>
                 </button>
-                <button data-tab="staff" onclick="switchTab('staff')" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap">
-                    <i data-lucide="users" class="w-4 h-4"></i>
-                    <span>Staff Directory</span>
-                </button>
-                <button data-tab="resources" onclick="switchTab('resources')" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap">
-                    <i data-lucide="book-open" class="w-4 h-4"></i>
-                    <span>Resources</span>
-                </button>
-                <button data-tab="trimet" onclick="switchTab('trimet')" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap">
-                    <i data-lucide="bus" class="w-4 h-4"></i>
-                    <span>TriMet Bus</span>
-                </button>
-                <button data-tab="settings" onclick="switchTab('settings')" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap">
-                    <i data-lucide="sliders" class="w-4 h-4"></i>
-                    <span>Settings</span>
-                </button>
-                <button data-tab="admin" id="admin-nav-tab" onclick="switchTab('admin')" class="nav-tab hidden items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 text-amber-300 border-transparent hover:text-amber-200 transition whitespace-nowrap ml-auto">
-                    <i data-lucide="settings" class="w-4 h-4"></i>
-                    <span>Admin Panel</span>
-                </button>
-            </nav>
+            </div>
         </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-sjcc-navyDark/90 border-t border-white/10">
+            <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5">
+                <button type="button" data-tab="overview" onclick="switchTab('overview')" class="nav-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white/15 text-white">
+                    <i data-lucide="home" class="w-4 h-4"></i> Overview
+                </button>
+                <button type="button" data-tab="schedules" onclick="switchTab('schedules')" class="nav-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-white/10">
+                    <i data-lucide="clock" class="w-4 h-4"></i> Schedules
+                </button>
+                <button type="button" data-tab="events" onclick="switchTab('events')" class="nav-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-white/10">
+                    <i data-lucide="calendar" class="w-4 h-4"></i> Events
+                </button>
+                <button type="button" data-tab="staff" onclick="switchTab('staff')" class="nav-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-white/10">
+                    <i data-lucide="users" class="w-4 h-4"></i> Staff
+                </button>
+                <button type="button" data-tab="trimet" onclick="switchTab('trimet')" class="nav-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-white/10">
+                    <i data-lucide="bus" class="w-4 h-4"></i> TriMet
+                </button>
+                <button type="button" data-tab="resources" onclick="switchTab('resources')" class="nav-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-white/10">
+                    <i data-lucide="book-open" class="w-4 h-4"></i> Resources
+                </button>
+                <button type="button" data-tab="settings" onclick="switchTab('settings')" class="nav-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-white/10">
+                    <i data-lucide="settings" class="w-4 h-4"></i> Settings
+                </button>
+                <button type="button" id="nav-admin-tab" data-tab="admin" onclick="switchTab('admin')" class="hidden nav-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-yellow-300 hover:text-yellow-200 hover:bg-white/10">
+                    <i data-lucide="sliders" class="w-4 h-4"></i> Admin Panel
+                </button>
+            </div>
+        </nav>
     </header>
 
-    <!-- ========================================== -->
-    <!-- 3. MAIN CONTENT AREA                       -->
-    <!-- ========================================== -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-6 space-y-6">
 
-        <!-- SECTION: CALENDAR EVENTS -->
-        <section id="view-calendar" class="tab-view space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold text-slate-900">Calendar Events</h2>
-                    <p class="text-sm text-slate-500 mt-1">Upcoming campus events, orientations, ceremonies, and important dates.</p>
+        <!-- Overview Tab -->
+        <section id="tab-overview" class="tab-view space-y-6">
+            <div class="bg-gradient-to-br from-sjcc-navy to-slate-800 text-white rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div class="max-w-4xl space-y-2">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-semibold">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sjcc-gold"></i> Troutdale / Springdale, OR
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Welcome to the SJCC Campus Portal</h2>
+                    <p class="text-sm text-slate-200">Check live campus schedules, upcoming events, staff directory, urgent weather &amp; campus alerts, and real-time TriMet bus/MAX arrivals.</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <div class="inline-flex rounded-xl bg-slate-200/80 p-1">
-                        <button id="btn-view-list" onclick="setCalendarView('list')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">List</button>
-                        <button id="btn-view-month" onclick="setCalendarView('month')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Month</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-slate-900">Active Notices</h3>
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i>
                     </div>
-                    <button onclick="openCrudModal('events')" class="admin-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition shadow-sm">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Add Event
-                    </button>
+                    <p id="stat-notices" class="text-3xl font-extrabold text-sjcc-navy">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Campus &amp; severe weather alerts</p>
                 </div>
-            </div>
-
-            <!-- Calendar List View -->
-            <div id="calendar-list-container" class="space-y-4"></div>
-
-            <!-- Calendar Month Grid View -->
-            <div id="calendar-month-container" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
-                    <button onclick="changeMonth(-1)" class="p-2 rounded-lg hover:bg-slate-200 transition"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
-                    <h3 id="month-label" class="text-lg font-bold text-slate-900"></h3>
-                    <button onclick="changeMonth(1)" class="p-2 rounded-lg hover:bg-slate-200 transition"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
-                </div>
-                <div class="grid grid-cols-7 bg-slate-100 text-center text-xs font-semibold text-slate-600 py-2.5 border-b border-slate-200">
-                    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
-                </div>
-                <div id="month-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-100"></div>
-            </div>
-        </section>
-
-        <!-- SECTION: SCHEDULES -->
-        <section id="view-schedules" class="tab-view hidden space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold text-slate-900">Daily & Weekly Schedules</h2>
-                    <p class="text-sm text-slate-500 mt-1">Class periods, career training blocks, meals, and daily center routines.</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <select id="schedule-day-filter" onchange="renderSchedules()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">
-                        <option value="ALL">All Days</option>
-                        <option value="Monday - Friday">Monday - Friday</option>
-                        <option value="Monday">Monday</option>
-                        <option value="Tuesday">Tuesday</option>
-                        <option value="Wednesday">Wednesday</option>
-                        <option value="Thursday">Thursday</option>
-                        <option value="Friday">Friday</option>
-                        <option value="Saturday">Saturday</option>
-                        <option value="Sunday">Sunday</option>
-                    </select>
-                    <button onclick="openCrudModal('schedules')" class="admin-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition shadow-sm">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Add Block
-                    </button>
-                </div>
-            </div>
-            <div id="schedules-container" class="space-y-4"></div>
-        </section>
-
-        <!-- SECTION: STAFF DIRECTORY -->
-        <section id="view-staff" class="tab-view hidden space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold text-slate-900">Staff Directory</h2>
-                    <p class="text-sm text-slate-500 mt-1">Find contact information for instructors, counselors, and center leadership.</p>
-                </div>
-                <button onclick="openCrudModal('staff')" class="admin-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition shadow-sm">
-                    <i data-lucide="plus" class="w-4 h-4"></i> Add Staff
-                </button>
-            </div>
-
-            <!-- Search & Department Filter -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
-                <div class="relative flex-1">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="staff-search" oninput="renderStaff()" placeholder="Search by name, role, email, or office..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">
-                </div>
-                <select id="staff-dept-filter" onchange="renderStaff()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none sm:w-56">
-                    <option value="ALL">All Departments</option>
-                </select>
-            </div>
-
-            <div id="staff-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        </section>
-
-        <!-- SECTION: RESOURCES -->
-        <section id="view-resources" class="tab-view hidden space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold text-slate-900">Student & Staff Resources</h2>
-                    <p class="text-sm text-slate-500 mt-1">Important links, handbooks, forms, and support services.</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <select id="resource-cat-filter" onchange="renderResources()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">
-                        <option value="ALL">All Categories</option>
-                    </select>
-                    <button onclick="openCrudModal('resources')" class="admin-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition shadow-sm">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Add Resource
-                    </button>
-                </div>
-            </div>
-            <div id="resources-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </section>
-
-        <!-- SECTION: TRIMET BUS TRACKER -->
-        <section id="view-trimet" class="tab-view hidden space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold text-slate-900">TriMet Bus Tracker</h2>
-                    <p class="text-sm text-slate-500 mt-1">Track the TriMet routes and optional stop IDs you need. Saved on this device.</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span id="trimet-last-updated" class="text-xs text-slate-500">Not refreshed yet</span>
-                    <button onclick="refreshTrimetRoutes(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition shadow-sm">
-                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Refresh
-                    </button>
-                </div>
-            </div>
-
-            <!-- Add Route Form -->
-            <form id="trimet-add-form" onsubmit="addTrimetRoute(event)" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                    <div class="sm:col-span-5 relative">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Search & Select TriMet Route *</label>
-                        <input type="text" id="trimet-route-search" autocomplete="off" oninput="filterTrimetRoutes()" onfocus="openTrimetRouteDropdown()" placeholder="Search all routes (e.g., 14, 72, FX2, MAX Red)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">
-                        <input type="hidden" id="trimet-route-input" required>
-                        <div id="trimet-route-dropdown" class="hidden absolute z-30 left-0 right-0 mt-1 max-h-60 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg divide-y divide-slate-100"></div>
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-slate-900">Upcoming Events</h3>
+                        <i data-lucide="calendar" class="w-4 h-4 text-emerald-500"></i>
                     </div>
-                    <div class="sm:col-span-4">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Label (optional)</label>
-                        <input type="text" id="trimet-label-input" placeholder="e.g., Ride home" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none">
+                    <p id="stat-events" class="text-3xl font-extrabold text-sjcc-navy">0</p>
+                    <p class="text-xs text-slate-500 mt-1">Center &amp; student life events</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-slate-900">Today's Schedule Highlights</h3>
+                        <button type="button" onclick="switchTab('schedules')" class="text-xs font-semibold text-sjcc-navy hover:underline">View all</button>
                     </div>
-                    <div class="sm:col-span-3 flex items-end gap-2">
-                        <button type="submit" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-semibold transition shadow-sm">
-                            <i data-lucide="plus" class="w-4 h-4"></i> Track
+                    <div id="overview-schedules-list" class="space-y-3"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-slate-900">Upcoming Events</h3>
+                        <button type="button" onclick="switchTab('events')" class="text-xs font-semibold text-sjcc-navy hover:underline">View all</button>
+                    </div>
+                    <div id="overview-events-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Schedules Tab -->
+        <section id="tab-schedules" class="tab-view hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Campus Schedules</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Updated live from the Springdale Job Corps Center database.</p>
+                    </div>
+                </div>
+                <div id="schedules-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- Events Tab -->
+        <section id="tab-events" class="tab-view hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <div class="mb-5">
+                    <h2 class="text-xl font-bold text-slate-900">Upcoming Events</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Rec trips, campus gatherings, and important dates.</p>
+                </div>
+                <div id="events-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- Staff Tab -->
+        <section id="tab-staff" class="tab-view hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Staff Directory</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Find campus contacts, offices, and extensions.</p>
+                    </div>
+                    <input type="search" id="staff-search" oninput="renderStaff()" placeholder="Search staff..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm w-full sm:w-64" />
+                </div>
+                <div id="staff-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- TriMet Tracker Tab -->
+        <section id="tab-trimet" class="tab-view hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">TriMet Live Arrivals</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Real-time bus &amp; MAX arrival countdowns near Troutdale / Springdale.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="trimet-stop-input" value="8340" placeholder="Stop ID (e.g. 8340)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm w-40" />
+                        <button type="button" onclick="refreshTrimetRoutes()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-xs font-semibold transition">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Refresh
+                        </button>
+                        <button type="button" onclick="fetchSuggestedTrimetStops()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i> Use My Location
                         </button>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1 border-t border-slate-100">
-                    <span id="trimet-location-status" class="inline-flex items-center gap-1.5">
-                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i>
-                        Location not checked yet — we'll use your GPS to find the closest stops.
-                    </span>
-                    <button type="button" onclick="locateUserForTrimet(true)" class="font-semibold text-sjcc-blue hover:text-sjcc-navy inline-flex items-center gap-1">
-                        <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i> Use My Location
-                    </button>
-                </div>
-            </form>
-
-            <!-- Suggested Stops Nearby (generated from user's location) -->
-            <div id="trimet-suggested-stops-panel" class="hidden bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
-                        <h3 class="text-sm font-bold text-slate-900">Suggested Stops Nearby</h3>
-                        <span id="trimet-suggested-count" class="text-xs text-slate-500"></span>
-                    </div>
-                    <button type="button" onclick="fetchSuggestedTrimetStops()" class="text-xs font-semibold text-sjcc-blue hover:text-sjcc-navy inline-flex items-center gap-1 self-start sm:self-auto">
-                        <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Refresh Suggestions
-                    </button>
-                </div>
-                <div id="trimet-suggested-stops-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                <div id="trimet-suggested-stops" class="flex flex-wrap gap-2"></div>
+                <div id="trimet-arrivals-container" class="space-y-3"></div>
             </div>
-
-            <div id="trimet-status-note" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm"></div>
-            <div id="trimet-routes-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
-        <!-- SECTION: USER SETTINGS -->
-        <section id="view-settings" class="tab-view hidden space-y-6">
-            <div>
-                <h2 class="text-2xl font-bold text-slate-900">User Settings</h2>
-                <p class="text-sm text-slate-500 mt-1">Choose which notifications you want to receive on this device. Preferences are saved using cookies (with local storage fallback for the Android app).</p>
+        <!-- Resources Tab -->
+        <section id="tab-resources" class="tab-view hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <div class="mb-5">
+                    <h2 class="text-xl font-bold text-slate-900">Student Resources</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Helpful links, handbooks, and campus services.</p>
+                </div>
+                <div id="resources-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
+        </section>
 
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6 max-w-2xl">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900">Notification Permission</h3>
-                        <p id="settings-permission-status" class="text-xs text-slate-500 mt-0.5">Checking device permission status...</p>
-                    </div>
-                    <button type="button" onclick="requestNotificationPermission()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-xs sm:text-sm font-semibold transition shadow-sm">
-                        <i data-lucide="bell" class="w-4 h-4"></i> Enable Notifications
-                    </button>
+        <!-- Settings Tab -->
+        <section id="tab-settings" class="tab-view hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">User Settings</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Preferences are saved on this device using cookies (with local fallback for the Android app).</p>
                 </div>
 
                 <div class="space-y-4">
-                    <label class="flex items-start justify-between gap-4 cursor-pointer p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+                    <div class="flex items-center justify-between gap-4 p-4 rounded-xl border border-slate-200 bg-slate-50">
                         <div>
-                            <div class="text-sm font-bold text-slate-900">Urgent Alerts &amp; Notices</div>
-                            <p class="text-xs text-slate-500 mt-0.5">Receive notifications when admins post or update urgent ribbons, warnings, or campus notices.</p>
+                            <h3 class="text-sm font-bold text-slate-900">Urgent Alerts &amp; Notices</h3>
+                            <p class="text-xs text-slate-500">Receive notifications for new campus notices and severe weather alerts.</p>
                         </div>
-                        <input type="checkbox" id="pref-notif-alerts" onchange="saveNotificationPreferences()" class="mt-1 w-5 h-5 rounded border-slate-300 text-sjcc-navy focus:ring-sjcc-navy shrink-0">
-                    </label>
+                        <input type="checkbox" id="pref-alerts-toggle" onchange="saveNotificationPreferences()" class="w-5 h-5 accent-sjcc-navy cursor-pointer" />
+                    </div>
 
-                    <label class="flex items-start justify-between gap-4 cursor-pointer p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+                    <div class="flex items-center justify-between gap-4 p-4 rounded-xl border border-slate-200 bg-slate-50">
                         <div>
-                            <div class="text-sm font-bold text-slate-900">Schedule Changes</div>
-                            <p class="text-xs text-slate-500 mt-0.5">Receive notifications when a daily or weekly schedule block is added or updated.</p>
+                            <h3 class="text-sm font-bold text-slate-900">Schedule Changes</h3>
+                            <p class="text-xs text-slate-500">Receive notifications when campus schedule blocks are added or updated.</p>
                         </div>
-                        <input type="checkbox" id="pref-notif-schedules" onchange="saveNotificationPreferences()" class="mt-1 w-5 h-5 rounded border-slate-300 text-sjcc-navy focus:ring-sjcc-navy shrink-0">
-                    </label>
+                        <input type="checkbox" id="pref-schedules-toggle" onchange="saveNotificationPreferences()" class="w-5 h-5 accent-sjcc-navy cursor-pointer" />
+                    </div>
 
-                    <label class="flex items-start justify-between gap-4 cursor-pointer p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+                    <div class="flex items-center justify-between gap-4 p-4 rounded-xl border border-slate-200 bg-slate-50">
                         <div>
-                            <div class="text-sm font-bold text-slate-900">Dark Mode</div>
-                            <p class="text-xs text-slate-500 mt-0.5">Switch the portal to a low-light dark theme. Saved across web and Android.</p>
+                            <h3 class="text-sm font-bold text-slate-900">Dark Mode</h3>
+                            <p class="text-xs text-slate-500">Switch between light and dark appearance.</p>
                         </div>
-                        <input type="checkbox" id="pref-dark-mode" onchange="toggleDarkMode(this.checked)" class="mt-1 w-5 h-5 rounded border-slate-300 text-sjcc-navy focus:ring-sjcc-navy shrink-0">
-                    </label>
+                        <input type="checkbox" id="pref-darkmode-toggle" onchange="toggleDarkMode(this.checked)" class="w-5 h-5 accent-sjcc-navy cursor-pointer" />
+                    </div>
                 </div>
 
-                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                    <span>Stored in cookies <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">sjcc_notif_prefs_v1</code> &amp; <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">sjcc_theme_v1</code></span>
-                    <span id="settings-saved-indicator" class="text-emerald-600 font-semibold hidden">Saved</span>
+                <div class="pt-2">
+                    <button type="button" onclick="enablePortalNotifications()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition shadow-sm">
+                        <i data-lucide="bell-ring" class="w-4 h-4"></i> Enable / Test Device Notifications
+                    </button>
                 </div>
             </div>
         </section>
 
-        <!-- SECTION: ADMIN PANEL -->
-        <section id="view-admin" class="tab-view hidden space-y-6">
-            <div class="bg-sjcc-navy text-white rounded-2xl p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold mb-2">
-                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Authenticated Admin Session
-                    </div>
-                    <h2 class="text-2xl font-bold">Admin Control Panel</h2>
-                    <p class="text-slate-300 text-sm mt-1">Manage urgent ribbon notices, center content, and salted-hash administrator accounts.</p>
-                </div>
-                <button onclick="logoutAdmin()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition border border-white/10 self-start sm:self-center">
-                    <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
-                </button>
-            </div>
-
-            <!-- Admin Sub-Tabs -->
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-200 pb-px">
-                <button data-admintab="notices" onclick="switchAdminSubTab('notices')" class="admin-subtab px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">Urgent Ribbons</button>
-                <button data-admintab="events" onclick="switchAdminSubTab('events')" class="admin-subtab px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">Events</button>
-                <button data-admintab="schedules" onclick="switchAdminSubTab('schedules')" class="admin-subtab px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">Schedules</button>
-                <button data-admintab="staff" onclick="switchAdminSubTab('staff')" class="admin-subtab px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">Staff</button>
-                <button data-admintab="resources" onclick="switchAdminSubTab('resources')" class="admin-subtab px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">Resources</button>
-                <button data-admintab="admins" onclick="switchAdminSubTab('admins')" class="admin-subtab px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">Manage Admins</button>
+        <!-- Admin Panel Tab -->
+        <section id="tab-admin" class="tab-view hidden space-y-4">
+            <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2">
+                <button type="button" data-admintab="notices" onclick="switchAdminSubTab('notices')" class="admin-subtab px-4 py-2 text-sm font-semibold border-b-2 border-sjcc-navy text-sjcc-navy transition">Urgent Ribbons</button>
+                <button type="button" data-admintab="schedules" onclick="switchAdminSubTab('schedules')" class="admin-subtab px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 transition">Schedules</button>
+                <button type="button" data-admintab="events" onclick="switchAdminSubTab('events')" class="admin-subtab px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 transition">Events</button>
+                <button type="button" data-admintab="staff" onclick="switchAdminSubTab('staff')" class="admin-subtab px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 transition">Staff</button>
+                <button type="button" data-admintab="resources" onclick="switchAdminSubTab('resources')" class="admin-subtab px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 transition">Resources</button>
             </div>
 
             <!-- Admin Panel Content Container -->
@@ -450,284 +296,125 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-slate-500">
-            <p>&copy; <span id="footer-year"></span> Springdale Job Corps Center. All rights reserved.</p>
-            <p class="text-xs">Live Portal &bull; Powered by Firebase Firestore</p>
+    <footer class="border-t border-slate-200 bg-white mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>&copy; Springdale Job Corps Center Portal</span>
+            <span>Troutdale, Oregon &bull; Weather data via NWS &bull; Transit via TriMet</span>
         </div>
     </footer>
 
-    <!-- ========================================== -->
-    <!-- 4. MODALS (LOGIN & CRUD)                   -->
-    <!-- ========================================== -->
-
     <!-- Admin Login Modal -->
-    <div id="login-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-slide-down">
-            <div class="bg-sjcc-navy px-6 py-5 text-white flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <i data-lucide="shield" class="w-5 h-5 text-amber-400"></i>
-                    <h3 class="text-lg font-bold">Admin Sign In</h3>
-                </div>
-                <button onclick="closeLoginModal()" class="text-slate-300 hover:text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+    <div id="login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="modal-surface bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900">Admin Sign In</h3>
+                <button type="button" onclick="closeLoginModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
             </div>
-            <form id="login-form" onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
-                <div id="login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm"></div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
                 <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Username</label>
-                    <input type="text" id="login-username" required autocomplete="username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none" placeholder="Enter admin username">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Username or Email</label>
+                    <input type="text" id="login-username" required placeholder="omt@springdale.local" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
                 </div>
                 <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
-                    <input type="password" id="login-password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sjcc-navy focus:border-sjcc-navy outline-none" placeholder="Enter password">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
                 </div>
-                <div class="pt-2 flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
-                    <button type="submit" id="login-submit-btn" class="px-5 py-2.5 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition shadow-sm">Sign In</button>
+                <p id="login-error" class="hidden text-xs text-red-600 font-medium"></p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold">Sign In</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Generic CRUD Modal -->
-    <div id="crud-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-slide-down">
-            <div class="bg-sjcc-navy px-6 py-4 text-white flex items-center justify-between shrink-0">
-                <h3 id="crud-modal-title" class="text-lg font-bold">Add Item</h3>
-                <button onclick="closeCrudModal()" class="text-slate-300 hover:text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+    <!-- CRUD Modal (Add / Edit) -->
+    <div id="crud-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="modal-surface bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="crud-modal-title" class="text-lg font-bold text-slate-900">Add Item</h3>
+                <button type="button" onclick="closeCrudModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
             </div>
-            <form id="crud-form" onsubmit="handleCrudSubmit(event)" class="p-6 space-y-4 overflow-y-auto flex-1">
-                <div id="crud-fields" class="space-y-4"></div>
-                <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeCrudModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
-                    <button type="submit" id="crud-submit-btn" class="px-5 py-2.5 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold transition shadow-sm">Save</button>
+            <form id="crud-form" onsubmit="handleCrudSubmit(event)" class="space-y-4">
+                <div id="crud-fields" class="space-y-3"></div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeCrudModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-sm font-semibold">Save</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- Confirm Delete Modal -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 animate-slide-down">
-            <div class="w-11 h-11 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-4">
-                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-            </div>
-            <h3 class="text-lg font-bold text-slate-900">Confirm Deletion</h3>
-            <p id="confirm-modal-message" class="text-sm text-slate-600 mt-1.5">Are you sure you want to delete this item? This action cannot be undone.</p>
-            <div class="mt-6 flex items-center justify-end gap-2">
-                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
-                <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition shadow-sm">Delete</button>
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="modal-surface bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm p-6 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">Confirm Delete</h3>
+            <p class="text-sm text-slate-600">Are you sure you want to permanently delete this item?</p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+                <button type="button" id="confirm-delete-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">Delete</button>
             </div>
         </div>
     </div>
 
-    <!-- Toast Notifications -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
 
-    <!-- ========================================== -->
-    <!-- 5. APPLICATION LOGIC & FIREBASE            -->
-    <!-- ========================================== -->
+    <!-- Firebase + Application Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import {
-            getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {
-            getFirestore, collection, doc, addDoc, updateDoc, deleteDoc,
-            onSnapshot, getDoc
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Note: No plaintext admin passwords are stored in client source code.
-        // Admin accounts are managed via Firebase Authentication + Firestore /roles/{uid}.
+        const TRIMET_DEFAULT_APP_ID = "22C2586208995E04C817028EB";
+        const SPRINGDALE_COORDS = { lat: 45.5240, lon: -122.3687 };
+        const COOKIE_PREFS_KEY = "sjcc_notif_prefs_v1";
+        const COOKIE_THEME_KEY = "sjcc_theme_v1";
 
-        const DEFAULT_ADMIN_DOMAIN = '@jobcorps.org';
-        const TRIMET_STORAGE_KEY = 'sjcc_trimet_routes_v2';
-        const TRIMET_DEFAULT_APP_ID = '22C2586208995E04C817028EB';
-        const ALERTS_ENABLED_KEY = 'sjcc_alerts_enabled_v1';
-        const NOTIF_PREFS_COOKIE = 'sjcc_notif_prefs_v1';
-        const THEME_COOKIE = 'sjcc_theme_v1';
-        // Springdale Job Corps Center (Troutdale / Springdale, OR) coordinates for NWS alerts
-        const WEATHER_ALERT_LAT = 45.5240;
-        const WEATHER_ALERT_LON = -122.3687;
-        const WEATHER_POLL_INTERVAL_MS = 10 * 60 * 1000; // Refresh every 10 minutes
-        let notifIdCounter = Math.floor(Date.now() % 100000);
-        const initialSnapshotLoaded = { notices: false, schedules: false };
-        const notifiedWeatherIds = new Set();
-        let weatherAlertsInitialLoadDone = false;
         const TRIMET_CATALOG = [
             { route: '10', name: 'Harold St' },
-            { route: '12', name: 'Barbur / Sandy Blvd' },
-            { route: '14', name: 'Hawthorne / Mars' },
-            { route: '15', name: 'Belmont / NW 23rd' },
-            { route: '16', name: 'Front / St Johns' },
-            { route: '17', name: 'Holgate / Broadway' },
-            { route: '18', name: 'Hillside' },
-            { route: '19', name: 'Woodstock / Glisan' },
-            { route: '20', name: 'Burnside / Stark' },
-            { route: '21', name: 'Sandy Blvd / 223rd' },
-            { route: '24', name: 'Fremont / NW 18th' },
-            { route: '30', name: 'Estacada' },
-            { route: '31', name: 'Milwaukie / Clackamas Town Ctr' },
-            { route: '32', name: 'Milwaukie / Oregon City' },
-            { route: '33', name: 'McLoughlin / King Rd' },
-            { route: '35', name: 'Macadam / Greeley' },
-            { route: '36', name: 'South Shore' },
-            { route: '37', name: 'Lake Grove' },
-            { route: '38', name: 'Boones Ferry Rd' },
-            { route: '39', name: 'Multnomah Village' },
-            { route: '43', name: 'Taylors Ferry' },
-            { route: '44', name: 'Capitol Hwy /Mocks Crest' },
-            { route: '45', name: 'Garden Home' },
-            { route: '48', name: 'Cornell' },
-            { route: '52', name: 'Farmington / 185th' },
-            { route: '53', name: 'Arctic / Allen' },
-            { route: '54', name: 'Beaverton-Hillsdale Hwy' },
-            { route: '56', name: 'Scholls Ferry Rd' },
-            { route: '57', name: 'TV Hwy / Forest Grove' },
-            { route: '58', name: 'Canyon Rd' },
-            { route: '62', name: 'Murray Blvd' },
-            { route: '63', name: 'Washington Park / Zoo' },
-            { route: '64', name: 'Market St' },
-            { route: '65', name: 'Marquam Hill / Barbur' },
-            { route: '66', name: 'Marquam Hill / Hollywood' },
-            { route: '67', name: 'Bethany / 158th' },
-            { route: '68', name: 'Cedar Hills' },
-            { route: '70', name: '12th / NE 33rd Ave' },
-            { route: '71', name: '60th Ave' },
-            { route: '72', name: 'Killingsworth / 82nd Ave' },
-            { route: '73', name: '122nd Ave' },
-            { route: '74', name: '162nd Ave' },
-            { route: '75', name: 'Cesar Chavez / Lombard' },
-            { route: '76', name: 'Hall / Greenburg' },
-            { route: '77', name: 'Broadway / Halsey' },
-            { route: '78', name: '21st / Main' },
-            { route: '79', name: 'Clackamas / NW 23rd' },
-            { route: '80', name: 'Kane / Troutdale Rd' },
-            { route: '81', name: 'MD / 257th' },
-            { route: '82', name: 'Southgate' },
-            { route: '84', name: 'Hamilton' },
-            { route: '85', name: 'Swan Island' },
-            { route: '87', name: 'Airport / 172nd' },
-            { route: '88', name: 'Hart / 198th' },
-            { route: '93', name: 'Tigard / Hwy 217' },
-            { route: '94', name: 'Pacific Hwy / Sherwood' },
-            { route: '96', name: 'Tualatin / I-5' },
-            { route: '99', name: 'Macadam / McLoughlin' },
-            { route: '152', name: 'Milwaukie' },
-            { route: '155', name: 'Sunnyside' },
-            { route: '156', name: 'Marmot' },
-            { route: '291', name: 'Orange Night Bus' },
-            { route: 'FX2', name: 'Division Frequent Express' },
-            { route: 'MAX RED', name: 'MAX Red Line' },
-            { route: 'MAX BLUE', name: 'MAX Blue Line' },
-            { route: 'MAX GREEN', name: 'MAX Green Line' },
-            { route: 'MAX YELLOW', name: 'MAX Yellow Line' },
-            { route: 'MAX ORANGE', name: 'MAX Orange Line' },
-            { route: 'STREETCAR A', name: 'Portland Streetcar A Loop' },
-            { route: 'STREETCAR B', name: 'Portland Streetcar B Loop' },
-            { route: 'STREETCAR NS', name: 'Portland Streetcar NS Line' }
+            { route: '77', name: 'Broadway/Halsey' },
+            { route: '80', name: 'Kane/Troutdale Rd' },
+            { route: '81', name: 'Kane/257th' },
+            { route: 'MAX Blue', name: 'MAX Blue Line' }
         ];
 
         const state = {
-            firebaseReady: false,
-            auth: null,
+            app: null,
             db: null,
-            activeTab: 'calendar',
-            activeAdminTab: 'notices',
-            calendarView: 'list',
-            currentMonth: new Date(),
+            auth: null,
+            firebaseReady: false,
             currentAdmin: null,
-            trimetRoutes: loadSavedTrimetRoutes(),
-            trimetUserCoords: null,
-            trimetNearbyStops: [], // suggested stops sorted by distance from user
-            trimetClosestStops: {}, // route -> array of nearest stops
-            trimetArrivals: {},    // locID -> array of arrivals
-            trimetLoading: false,
-            trimetSuggestionsLoading: false,
-            trimetError: '',
+            activeTab: 'overview',
+            activeAdminTab: 'notices',
+            crudContext: { collection: null, id: null },
+            deleteContext: { collection: null, id: null },
+            trimetArrivals: [],
+            trimetStopId: '8340',
             data: {
                 notices: [],
                 weatherAlerts: [],
-                events: [],
                 schedules: [],
+                events: [],
                 staff: [],
                 resources: []
-            },
-            crudContext: null,
-            pendingDelete: null
+            }
         };
 
-        function toAdminEmail(usernameOrEmail) {
-            const trimmed = String(usernameOrEmail || '').trim().toLowerCase();
-            if (!trimmed) return '';
-            return trimmed.includes('@') ? trimmed : `${trimmed}${DEFAULT_ADMIN_DOMAIN}`;
-        }
+        const notifiedNoticeIds = new Set();
+        const notifiedScheduleIds = new Set();
+        const notifiedWeatherIds = new Set();
+        let noticesInitialLoadDone = false;
+        let schedulesInitialLoadDone = false;
+        let weatherAlertsInitialLoadDone = false;
 
-        async function loadFirebaseConfig() {
-            const protocol = window.location.protocol;
-            if (protocol === 'http:' || protocol === 'https:') {
-                try {
-                    const mod = await import('./firebase-config.js');
-                    if (mod?.firebaseConfig) return mod.firebaseConfig;
-                } catch (err) {
-                    console.warn('Could not load ./firebase-config.js:', err);
-                }
-            }
-
-            // Optional fallback for local/sandboxed previews where relative module imports fail
-            if (window.firebaseConfig && typeof window.firebaseConfig === 'object') {
-                return window.firebaseConfig;
-            }
-            const inlineEl = document.getElementById('firebase-config-data');
-            if (inlineEl?.textContent) {
-                try {
-                    return JSON.parse(inlineEl.textContent);
-                } catch (err) {
-                    console.warn('Invalid inline firebase-config-data JSON:', err);
-                }
-            }
-            return null;
-        }
-
-        function isConfigValid(cfg) {
-            return Boolean(cfg && cfg.apiKey && cfg.projectId && cfg.appId);
-        }
-
-        function setConnectionStatus(mode, text) {
-            const dot = document.getElementById('status-dot');
-            const label = document.getElementById('status-text');
-            if (label) label.textContent = text;
-            if (!dot) return;
-            dot.className = 'w-2 h-2 rounded-full ' + (
-                mode === 'connected' ? 'bg-emerald-400' :
-                mode === 'error' ? 'bg-red-400' :
-                'bg-amber-400'
-            );
-        }
-
-        function loadSavedTrimetRoutes() {
-            try {
-                const raw = localStorage.getItem(TRIMET_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) return parsed;
-                }
-            } catch (e) {
-                console.warn('Could not read saved TriMet routes:', e);
-            }
-            return [];
-        }
-
-        function saveTrimetRoutes() {
-            try {
-                localStorage.setItem(TRIMET_STORAGE_KEY, JSON.stringify(state.trimetRoutes));
-            } catch (e) {
-                console.warn('Could not save TriMet routes:', e);
-            }
-        }
-
-        function escapeHtml(str) {
-            return String(str ?? '')
+        // ---------- Utilities ----------
+        function escapeHtml(value) {
+            return String(value ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
@@ -735,495 +422,143 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function renderAll() {
-            renderNotices();
-            if (typeof renderCalendar === 'function') renderCalendar();
-            if (typeof renderSchedules === 'function') renderSchedules();
-            if (typeof renderStaff === 'function') renderStaff();
-            if (typeof renderResources === 'function') renderResources();
-            if (typeof renderTrimetTracker === 'function') renderTrimetTracker();
-            if (state.activeTab === 'settings' && typeof renderSettingsView === 'function') {
-                renderSettingsView();
-            }
-            if (state.activeTab === 'admin' && typeof renderAdminSubView === 'function') {
-                renderAdminSubView();
-            }
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        async function initFirebase() {
-            document.getElementById('footer-year').textContent = new Date().getFullYear();
-
-            const firebaseConfig = await loadFirebaseConfig();
-            if (!isConfigValid(firebaseConfig)) {
-                state.firebaseReady = false;
-                setConnectionStatus('unconfigured', 'Config Needed');
-                document.getElementById('firebase-warning-banner').classList.remove('hidden');
-                renderAll();
-                return;
-            }
-
-            try {
-                const app = initializeApp(firebaseConfig);
-                state.auth = getAuth(app);
-                state.db = getFirestore(app);
-                state.firebaseReady = true;
-                setConnectionStatus('connected', 'Live Sync');
-
-                // Keep admin UI in sync with Firebase Authentication session
-                onAuthStateChanged(state.auth, async (user) => {
-                    if (!user) {
-                        state.currentAdmin = null;
-                        updateAuthUI();
-                        return;
-                    }
-                    try {
-                        const roleSnap = await getDoc(doc(state.db, 'roles', user.uid));
-                        if (roleSnap.exists() && roleSnap.data().admin === true) {
-                            const displayName = (user.email || '').replace(new RegExp(`${DEFAULT_ADMIN_DOMAIN}$`, 'i'), '');
-                            state.currentAdmin = { uid: user.uid, email: user.email, username: displayName || user.email };
-                        } else {
-                            state.currentAdmin = null;
-                        }
-                    } catch (err) {
-                        console.error('Role check failed:', err);
-                        state.currentAdmin = null;
-                    }
-                    updateAuthUI();
-                    renderAll();
-                });
-
-                const collections = ['notices', 'events', 'schedules', 'staff', 'resources'];
-                const blocked = new Set();
-                const rulesBanner = document.getElementById('firestore-rules-banner');
-                const blockedEl = document.getElementById('blocked-collections');
-
-                collections.forEach((colName) => {
-                    onSnapshot(
-                        collection(state.db, colName),
-                        (snap) => {
-                            if (colName === 'notices' || colName === 'schedules') {
-                                handleRealtimeAlerts(colName, snap);
-                            }
-                            state.data[colName] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                            blocked.delete(colName);
-                            if (rulesBanner && blockedEl) {
-                                if (blocked.size === 0) {
-                                    rulesBanner.classList.add('hidden');
-                                } else {
-                                    blockedEl.textContent = Array.from(blocked).join(', ');
-                                }
-                            }
-                            renderAll();
-                        },
-                        (err) => {
-                            console.error(`Firestore listener error on ${colName}:`, err);
-                            if (err?.code === 'permission-denied') {
-                                blocked.add(colName);
-                                if (rulesBanner && blockedEl) {
-                                    blockedEl.textContent = Array.from(blocked).join(', ');
-                                    rulesBanner.classList.remove('hidden');
-                                }
-                            }
-                        }
-                    );
-                });
-            } catch (err) {
-                console.error('Firebase initialization failed:', err);
-                state.firebaseReady = false;
-                setConnectionStatus('error', 'Connection Error');
-                renderAll();
-            }
-        }
-
-        window.switchTab = function(tabName) {
-            state.activeTab = tabName;
-            document.querySelectorAll('.tab-view').forEach((el) => {
-                el.classList.toggle('hidden', el.id !== `view-${tabName}`);
-            });
-            document.querySelectorAll('.nav-tab').forEach((btn) => {
-                const isActive = btn.dataset.tab === tabName;
-                btn.classList.toggle('border-amber-400', isActive);
-                btn.classList.toggle('text-white', isActive);
-                btn.classList.toggle('border-transparent', !isActive);
-                btn.classList.toggle('text-slate-300', !isActive && btn.id !== 'admin-nav-tab');
-            });
-            if (tabName === 'settings') {
-                renderSettingsView();
-            } else if (tabName === 'admin' && typeof renderAdminSubView === 'function') {
-                renderAdminSubView();
-            }
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        };
-
-        window.switchAdminSubTab = function(subTab) {
-            state.activeAdminTab = subTab;
-            renderAdminSubView();
-        };
-
-        function updateAuthUI() {
-            const authActions = document.getElementById('auth-actions');
-            const adminNavTab = document.getElementById('admin-nav-tab');
-            const isAdmin = Boolean(state.currentAdmin);
-
-            if (adminNavTab) {
-                adminNavTab.classList.toggle('hidden', !isAdmin);
-                adminNavTab.classList.toggle('flex', isAdmin);
-            }
-
-            document.querySelectorAll('.admin-only').forEach(el => {
-                el.classList.toggle('hidden', !isAdmin);
-            });
-
-            if (authActions) {
-                if (isAdmin) {
-                    authActions.innerHTML = `
-                        <button onclick="logoutAdmin()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm transition border border-white/15">
-                            <i data-lucide="log-out" class="w-4 h-4"></i>
-                            <span class="hidden sm:inline">${escapeHtml(state.currentAdmin.username || 'Admin')}</span>
-                            <span>Sign Out</span>
-                        </button>
-                    `;
-                } else {
-                    authActions.innerHTML = `
-                        <button onclick="openLoginModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-sm">
-                            <i data-lucide="shield" class="w-4 h-4"></i>
-                            <span>Admin Login</span>
-                        </button>
-                    `;
-                }
-            }
-            lucide.createIcons();
-        }
-
-        function getCapacitorLocalNotifications() {
-            return window.Capacitor?.Plugins?.LocalNotifications || null;
-        }
-
-        function isAlertsEnabled() {
-            try {
-                return localStorage.getItem(ALERTS_ENABLED_KEY) === 'true';
-            } catch {
-                return false;
-            }
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                warning: 'bg-amber-500 text-slate-950',
+                error: 'bg-red-600 text-white',
+                info: 'bg-slate-900 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold transition-all`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 4200);
         }
 
         function setCookie(name, value, days = 365) {
-            try {
-                const maxAge = days * 24 * 60 * 60;
-                document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; SameSite=Lax`;
-            } catch (err) {
-                console.warn('Cookie write failed:', err);
-            }
+            const expires = new Date(Date.now() + days * 864e5).toUTCString();
+            document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
+            try { window.localStorage.setItem(name, value); } catch (_) {}
         }
 
         function getCookie(name) {
-            try {
-                const target = `${encodeURIComponent(name)}=`;
-                const parts = document.cookie.split(';');
-                for (let part of parts) {
-                    const trimmed = part.trim();
-                    if (trimmed.startsWith(target)) {
-                        return decodeURIComponent(trimmed.slice(target.length));
-                    }
-                }
-            } catch (err) {
-                console.warn('Cookie read failed:', err);
+            const target = `${encodeURIComponent(name)}=`;
+            const parts = document.cookie.split(';');
+            for (const part of parts) {
+                const c = part.trim();
+                if (c.startsWith(target)) return decodeURIComponent(c.slice(target.length));
             }
-            return null;
+            try { return window.localStorage.getItem(name); } catch (_) { return null; }
         }
-
-        function getSavedTheme() {
-            try {
-                const saved = getCookie(THEME_COOKIE) || localStorage.getItem(THEME_COOKIE);
-                return saved === 'dark' ? 'dark' : 'light';
-            } catch {
-                return 'light';
-            }
-        }
-
-        function applyTheme(theme) {
-            const isDark = theme === 'dark';
-            document.documentElement.classList.toggle('dark', isDark);
-            const darkEl = document.getElementById('pref-dark-mode');
-            if (darkEl) darkEl.checked = isDark;
-        }
-
-        window.toggleDarkMode = function(enabled) {
-            const theme = enabled ? 'dark' : 'light';
-            applyTheme(theme);
-            setCookie(THEME_COOKIE, theme, 365);
-            try {
-                localStorage.setItem(THEME_COOKIE, theme);
-            } catch {}
-            const savedEl = document.getElementById('settings-saved-indicator');
-            if (savedEl) {
-                savedEl.classList.remove('hidden');
-                setTimeout(() => savedEl.classList.add('hidden'), 1800);
-            }
-            showToast(enabled ? 'Dark mode enabled.' : 'Light mode enabled.', 'success');
-        };
 
         function getNotificationPreferences() {
-            const defaults = { alerts: true, schedules: true };
             try {
-                const raw = getCookie(NOTIF_PREFS_COOKIE) || localStorage.getItem(NOTIF_PREFS_COOKIE);
-                if (!raw) return defaults;
+                const raw = getCookie(COOKIE_PREFS_KEY);
+                if (!raw) return { alerts: true, schedules: true };
                 const parsed = JSON.parse(raw);
                 return {
                     alerts: parsed.alerts !== false,
                     schedules: parsed.schedules !== false
                 };
-            } catch {
-                return defaults;
+            } catch (_) {
+                return { alerts: true, schedules: true };
             }
         }
 
         window.saveNotificationPreferences = function() {
-            const alertsEl = document.getElementById('pref-notif-alerts');
-            const schedulesEl = document.getElementById('pref-notif-schedules');
-            const prefs = {
-                alerts: alertsEl ? Boolean(alertsEl.checked) : true,
-                schedules: schedulesEl ? Boolean(schedulesEl.checked) : true
-            };
-            const serialized = JSON.stringify(prefs);
-            setCookie(NOTIF_PREFS_COOKIE, serialized, 365);
-            try {
-                localStorage.setItem(NOTIF_PREFS_COOKIE, serialized);
-            } catch {}
-
-            const savedEl = document.getElementById('settings-saved-indicator');
-            if (savedEl) {
-                savedEl.classList.remove('hidden');
-                setTimeout(() => savedEl.classList.add('hidden'), 1800);
-            }
+            const alerts = document.getElementById('pref-alerts-toggle')?.checked ?? true;
+            const schedules = document.getElementById('pref-schedules-toggle')?.checked ?? true;
+            setCookie(COOKIE_PREFS_KEY, JSON.stringify({ alerts, schedules }));
             showToast('Notification preferences saved.', 'success');
         };
 
-        function renderSettingsView() {
-            const prefs = getNotificationPreferences();
-            const alertsEl = document.getElementById('pref-notif-alerts');
-            const schedulesEl = document.getElementById('pref-notif-schedules');
-            const darkEl = document.getElementById('pref-dark-mode');
-            const statusEl = document.getElementById('settings-permission-status');
-            if (alertsEl) alertsEl.checked = prefs.alerts;
-            if (schedulesEl) schedulesEl.checked = prefs.schedules;
-            if (darkEl) darkEl.checked = getSavedTheme() === 'dark';
-            if (statusEl) {
-                statusEl.textContent = isAlertsEnabled()
-                    ? 'Notifications are enabled on this device.'
-                    : 'Notifications are not enabled yet. Tap Enable Notifications to grant permission.';
-            }
-        }
-
-        function updateAlertsButtonUI() {
-            const btn = document.getElementById('enable-alerts-btn');
-            const label = document.getElementById('enable-alerts-label');
-            if (!btn) return;
-            const enabled = isAlertsEnabled();
-            btn.classList.toggle('bg-emerald-500/20', enabled);
-            btn.classList.toggle('border-emerald-400/40', enabled);
-            btn.classList.toggle('text-emerald-200', enabled);
-            if (label) label.textContent = enabled ? 'Alerts On' : 'Alerts';
-        }
-
-        window.requestNotificationPermission = async function() {
-            const capNotif = getCapacitorLocalNotifications();
-            try {
-                if (capNotif) {
-                    const perm = await capNotif.requestPermissions();
-                    if (perm?.display === 'granted') {
-                        localStorage.setItem(ALERTS_ENABLED_KEY, 'true');
-                        updateAlertsButtonUI();
-                        renderSettingsView();
-                        showToast('Android app notifications enabled for alerts & schedule changes.', 'success');
-                    } else {
-                        localStorage.setItem(ALERTS_ENABLED_KEY, 'false');
-                        updateAlertsButtonUI();
-                        renderSettingsView();
-                        showToast('Notification permission was denied in Android settings.', 'warning');
-                    }
-                    return;
-                }
-
-                if ('Notification' in window) {
-                    const result = await Notification.requestPermission();
-                    if (result === 'granted') {
-                        localStorage.setItem(ALERTS_ENABLED_KEY, 'true');
-                        updateAlertsButtonUI();
-                        renderSettingsView();
-                        showToast('Notifications enabled for alerts & schedule changes.', 'success');
-                    } else {
-                        localStorage.setItem(ALERTS_ENABLED_KEY, 'false');
-                        updateAlertsButtonUI();
-                        renderSettingsView();
-                        showToast('Notifications were blocked by the browser.', 'warning');
-                    }
-                } else {
-                    showToast('Notifications are not supported on this device.', 'warning');
-                }
-            } catch (err) {
-                console.warn('Notification permission error:', err);
-                showToast('Could not enable notifications on this device.', 'error');
-            }
+        window.toggleDarkMode = function(enabled) {
+            document.documentElement.classList.toggle('dark', Boolean(enabled));
+            setCookie(COOKIE_THEME_KEY, enabled ? 'dark' : 'light');
         };
 
+        function applySavedTheme() {
+            const theme = getCookie(COOKIE_THEME_KEY);
+            const isDark = theme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            const toggle = document.getElementById('pref-darkmode-toggle');
+            if (toggle) toggle.checked = isDark;
+        }
+
+        function renderSettingsView() {
+            const prefs = getNotificationPreferences();
+            const alertsEl = document.getElementById('pref-alerts-toggle');
+            const schedEl = document.getElementById('pref-schedules-toggle');
+            const darkEl = document.getElementById('pref-darkmode-toggle');
+            if (alertsEl) alertsEl.checked = prefs.alerts;
+            if (schedEl) schedEl.checked = prefs.schedules;
+            if (darkEl) darkEl.checked = document.documentElement.classList.contains('dark');
+        }
+
+        // ---------- Notifications ----------
         async function sendPortalNotification(title, body) {
-            if (!isAlertsEnabled()) return;
-            const capNotif = getCapacitorLocalNotifications();
             try {
-                if (capNotif) {
-                    notifIdCounter += 1;
-                    await capNotif.schedule({
-                        notifications: [
-                            {
-                                id: notifIdCounter,
-                                title: String(title || 'SJCC Portal Alert'),
-                                body: String(body || ''),
-                                schedule: { at: new Date(Date.now() + 250) },
-                                smallIcon: 'ic_stat_icon_config_sample'
-                            }
-                        ]
+                const cap = window.Capacitor;
+                const localNotif = cap?.Plugins?.LocalNotifications;
+                if (localNotif) {
+                    await localNotif.schedule({
+                        notifications: [{
+                            title,
+                            body,
+                            id: Math.floor(Date.now() % 2147483647),
+                            schedule: { at: new Date(Date.now() + 200) }
+                        }]
                     });
                     return;
                 }
                 if ('Notification' in window && Notification.permission === 'granted') {
-                    new Notification(String(title || 'SJCC Portal Alert'), {
-                        body: String(body || '')
-                    });
+                    new Notification(title, { body, icon: 'images.png' });
                 }
             } catch (err) {
-                console.warn('Failed to send notification:', err);
+                console.warn('Notification error:', err);
             }
         }
 
-        function handleRealtimeAlerts(colName, snap) {
-            // Skip the initial data load so users aren't spammed with old alerts on open
-            if (!initialSnapshotLoaded[colName]) {
-                initialSnapshotLoaded[colName] = true;
-                return;
-            }
-            const prefs = getNotificationPreferences();
-            snap.docChanges().forEach((change) => {
-                if (change.type !== 'added' && change.type !== 'modified') return;
-                const data = change.doc.data() || {};
-
-                if (colName === 'notices') {
-                    if (!prefs.alerts || data.active === false) return;
-                    const severityLabel = data.severity === 'urgent'
-                        ? 'URGENT ALERT'
-                        : data.severity === 'warning'
-                            ? 'Campus Warning'
-                            : 'Campus Notice';
-                    sendPortalNotification(
-                        `${severityLabel} • SJCC`,
-                        data.message || 'A new alert has been posted.'
-                    );
-                } else if (colName === 'schedules') {
-                    if (!prefs.schedules) return;
-                    const verb = change.type === 'added' ? 'New Schedule Block' : 'Schedule Updated';
-                    const when = [data.day, data.startTime].filter(Boolean).join(' • ');
-                    sendPortalNotification(
-                        `${verb} • SJCC`,
-                        `${data.title || 'Schedule item'}${when ? ` (${when})` : ''}`
-                    );
-                }
-            });
-        }
-
-        window.openLoginModal = function() {
-            document.getElementById('login-modal')?.classList.remove('hidden');
-        };
-
-        window.closeLoginModal = function() {
-            document.getElementById('login-modal')?.classList.add('hidden');
-        };
-
-        window.handleAdminLogin = async function(e) {
-            e.preventDefault();
-            if (!state.firebaseReady || !state.auth) {
-                showToast('Firebase is not connected yet.', 'warning');
-                return;
-            }
-            const rawUser = document.getElementById('login-username').value;
-            const password = document.getElementById('login-password').value;
-            const email = toAdminEmail(rawUser);
-            const errEl = document.getElementById('login-error');
-            const btn = document.getElementById('login-submit-btn');
-
-            if (errEl) errEl.classList.add('hidden');
-            btn.disabled = true;
-            btn.textContent = 'Signing in...';
-
+        window.enablePortalNotifications = async function() {
             try {
-                await signInWithEmailAndPassword(state.auth, email, password);
-                closeLoginModal();
-                showToast('Signed in to Admin Panel.', 'success');
-                switchTab('admin');
-            } catch (err) {
-                if (errEl) {
-                    errEl.textContent = err.message || 'Sign-in failed.';
-                    errEl.classList.remove('hidden');
+                const cap = window.Capacitor;
+                const localNotif = cap?.Plugins?.LocalNotifications;
+                if (localNotif) {
+                    const perm = await localNotif.requestPermissions();
+                    if (perm.display === 'granted') {
+                        showToast('Android notifications enabled!', 'success');
+                        await sendPortalNotification('SJCC Portal', 'Notifications are active on this device.');
+                    } else {
+                        showToast('Notification permission denied.', 'warning');
+                    }
+                    return;
                 }
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Sign In';
+                if (!('Notification' in window)) {
+                    showToast('Notifications are not supported in this browser.', 'warning');
+                    return;
+                }
+                const permission = await Notification.requestPermission();
+                if (permission === 'granted') {
+                    showToast('Browser notifications enabled!', 'success');
+                    await sendPortalNotification('SJCC Portal', 'Notifications are active on this device.');
+                } else {
+                    showToast('Notification permission was not granted.', 'warning');
+                }
+            } catch (err) {
+                console.warn('Enable notifications error:', err);
+                showToast('Could not enable notifications.', 'error');
             }
         };
 
-        window.logoutAdmin = async function() {
-            if (state.auth) {
-                await signOut(state.auth);
-            }
-            state.currentAdmin = null;
-            updateAuthUI();
-            if (state.activeTab === 'admin') {
-                switchTab('calendar');
-            }
-            showToast('Signed out.', 'info');
-        };
-
-        function renderNotices() {
-            const container = document.getElementById('urgent-ribbons-container');
-            if (!container) return;
-            const activeNotices = (state.data.notices || []).filter(n => n.active !== false);
-            const activeWeather = state.data.weatherAlerts || [];
-            if (activeNotices.length === 0 && activeWeather.length === 0) {
-                container.innerHTML = '';
-                return;
-            }
-            const styles = {
-                urgent: 'bg-red-600 text-white border-red-700',
-                warning: 'bg-amber-500 text-slate-950 border-amber-600',
-                info: 'bg-sjcc-blue text-white border-blue-800'
-            };
-            const weatherHtml = activeWeather.map(w => `
-                <div class="${styles[w.severity] || styles.urgent} border-b px-4 py-2.5 text-sm font-medium">
-                    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2 text-center">
-                        <i data-lucide="cloud-lightning" class="w-4 h-4 shrink-0"></i>
-                        <span><strong>WEATHER ALERT:</strong> ${escapeHtml(w.message || '')}</span>
-                    </div>
-                </div>
-            `).join('');
-            const noticesHtml = activeNotices.map(n => `
-                <div class="${styles[n.severity] || styles.urgent} border-b px-4 py-2.5 text-sm font-medium">
-                    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center">
-                        <i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i>
-                        <span>${escapeHtml(n.message || '')}</span>
-                    </div>
-                </div>
-            `).join('');
-            container.innerHTML = weatherHtml + noticesHtml;
-            lucide.createIcons();
-        }
-
+        // ---------- Weather Scraping (NWS Troutdale, OR) ----------
         async function fetchSevereWeatherAlerts() {
             try {
-                const url = `https://api.weather.gov/alerts/active?point=${WEATHER_ALERT_LAT},${WEATHER_ALERT_LON}&status=actual&severity=Extreme,Severe`;
-                const res = await fetch(url, {
-                    headers: { 'Accept': 'application/geo+json' }
-                });
-                if (!res.ok) return;
+                const url = `https://api.weather.gov/alerts/active?point=${SPRINGDALE_COORDS.lat},${SPRINGDALE_COORDS.lon}`;
+                const res = await fetch(url, { headers: { Accept: 'application/geo+json' } });
+                if (!res.ok) return [];
                 const json = await res.json();
                 const features = Array.isArray(json.features) ? json.features : [];
 
@@ -1231,11 +566,12 @@
                     const p = f.properties || {};
                     const sev = String(p.severity || '').toLowerCase();
                     const mappedSeverity = (sev === 'extreme' || sev === 'severe') ? 'urgent' : 'warning';
-                    const headline = p.headline || p.event || 'Severe weather alert in effect.';
+                    const alertName = p.event || p.headline || 'Weather Warning';
                     return {
-                        id: f.id || p.id || headline,
+                        id: f.id || p.id || alertName,
                         severity: mappedSeverity,
-                        message: headline
+                        event: alertName,
+                        message: `Warning: A ${alertName} has been issue in the area`
                     };
                 });
 
@@ -1254,352 +590,611 @@
 
                 state.data.weatherAlerts = alerts;
                 renderNotices();
+                return alerts;
             } catch (err) {
                 console.warn('Weather alert fetch failed:', err);
+                return [];
             }
         }
 
+        window.scrapeAndPostWeatherWarnings = async function() {
+            if (!state.firebaseReady || !state.db) {
+                showToast('Firebase is not connected yet.', 'warning');
+                return;
+            }
+            if (!state.currentAdmin) {
+                showToast('Admin sign-in is required to post notices.', 'warning');
+                return;
+            }
+            try {
+                const alerts = await fetchSevereWeatherAlerts();
+                if (!alerts || alerts.length === 0) {
+                    showToast('No active severe weather warnings for Troutdale, OR right now.', 'info');
+                    return;
+                }
+                const existingMessages = new Set(
+                    (state.data.notices || []).map((n) => String(n.message || '').trim().toLowerCase())
+                );
+                let postedCount = 0;
+                for (const alert of alerts) {
+                    const key = String(alert.message || '').trim().toLowerCase();
+                    if (!key || existingMessages.has(key)) continue;
+                    await addDoc(collection(state.db, 'notices'), {
+                        message: alert.message,
+                        severity: alert.severity || 'urgent',
+                        active: true,
+                        source: 'nws-troutdale',
+                        createdAt: new Date().toISOString()
+                    });
+                    existingMessages.add(key);
+                    postedCount += 1;
+                }
+                if (postedCount > 0) {
+                    showToast(`Posted ${postedCount} weather warning${postedCount === 1 ? '' : 's'} to Urgent Notices.`, 'success');
+                } else {
+                    showToast('Active Troutdale weather warnings are already posted.', 'info');
+                }
+            } catch (err) {
+                console.error('Failed to post weather warnings:', err);
+                showToast('Could not post weather warnings: ' + (err.message || 'Error'), 'error');
+            }
+        };
+
+        // ---------- TriMet Helpers ----------
         function haversineMeters(lat1, lon1, lat2, lon2) {
             const R = 6371000;
-            const toRad = (deg) => (deg * Math.PI) / 180;
-            const dLat = toRad(lat2 - lat1);
-            const dLon = toRad(lon2 - lon1);
-            const a =
-                Math.sin(dLat / 2) ** 2 +
-                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
             return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         }
 
-        async function fetchTrimetJson(urls, label = 'TriMet request') {
-            let lastErr = null;
-            for (const url of urls) {
-                try {
-                    const res = await fetch(url);
-                    if (!res.ok) throw new Error(`${label} failed (${res.status})`);
-                    return await res.json();
-                } catch (err) {
-                    lastErr = err;
-                }
-            }
-            throw lastErr || new Error(`${label} failed.`);
+        async function fetchTrimetJson(url) {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`TriMet HTTP ${res.status}`);
+            return res.json();
         }
 
-        async function fetchSuggestedTrimetStops() {
-            if (!state.trimetUserCoords || state.trimetSuggestionsLoading) return;
-            state.trimetSuggestionsLoading = true;
-            try {
-                const { lat, lon } = state.trimetUserCoords;
-                const appId = encodeURIComponent(TRIMET_DEFAULT_APP_ID);
-                const urls = [
-                    `https://developer.trimet.org/ws/V1/stops?ll=${lon},${lat}&meters=1200&showRoutes=true&appId=${appId}&json=true`,
-                    `https://maps.trimet.org/ws/V1/stops?ll=${lon},${lat}&meters=1200&showRoutes=true&appId=${appId}&json=true`
-                ];
-                const data = await fetchTrimetJson(urls, 'Nearby stops lookup');
-                const locations = data?.resultSet?.location || [];
-                state.trimetNearbyStops = locations
-                    .map((stop) => ({
-                        locid: stop.locid,
-                        desc: stop.desc,
-                        lat: stop.lat,
-                        lng: stop.lng,
-                        distanceMeters: Math.round(haversineMeters(lat, lon, stop.lat, stop.lng)),
-                        routes: (stop.route || []).map((r) => String(r.route || '').toUpperCase()).filter(Boolean)
-                    }))
-                    .sort((a, b) => a.distanceMeters - b.distanceMeters)
-                    .slice(0, 6);
-
-                const countEl = document.getElementById('trimet-suggested-count');
-                if (countEl) {
-                    countEl.textContent = state.trimetNearbyStops.length > 0
-                        ? `(${state.trimetNearbyStops.length} closest)`
-                        : '';
-                }
-                renderSuggestedTrimetStops();
-            } catch (err) {
-                console.warn('Suggested stops lookup failed:', err);
-            } finally {
-                state.trimetSuggestionsLoading = false;
-            }
-        }
-
-        window.fetchSuggestedTrimetStops = fetchSuggestedTrimetStops;
-
-        window.quickTrackRouteFromStop = function(route, stopDesc) {
-            const cleanRoute = String(route || '').trim().toUpperCase();
-            if (!cleanRoute) return;
-            if (!state.trimetRoutes.some((r) => r.route === cleanRoute)) {
-                state.trimetRoutes.push({ route: cleanRoute, label: stopDesc ? `Near ${stopDesc}` : '' });
-                saveTrimetRoutes();
-                showToast(`Added Route ${cleanRoute} to your tracker.`, 'success');
-            } else {
-                showToast(`Route ${cleanRoute} is already tracked.`, 'info');
-            }
-            renderTrimetTracker();
-            refreshTrimetRoutes(false);
-        };
-
-        function renderSuggestedTrimetStops() {
-            const panel = document.getElementById('trimet-suggested-stops-panel');
-            const listEl = document.getElementById('trimet-suggested-stops-list');
-            if (!panel || !listEl) return;
-
-            if (!state.trimetUserCoords) {
-                panel.classList.add('hidden');
-                return;
-            }
-            panel.classList.remove('hidden');
-
-            if (state.trimetNearbyStops.length === 0) {
-                listEl.innerHTML = '<div class="col-span-full text-xs text-slate-500">No TriMet stops found within 1.2 km of your current location.</div>';
-                return;
-            }
-
-            listEl.innerHTML = state.trimetNearbyStops.map((stop) => {
-                const uniqueRoutes = [...new Set(stop.routes)].slice(0, 5);
-                return `
-                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between gap-2.5">
-                        <div>
-                            <div class="flex items-start justify-between gap-2">
-                                <p class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(stop.desc || `Stop #${stop.locid}`)}</p>
-                                <span class="text-[11px] font-semibold text-slate-500 shrink-0">${stop.distanceMeters} m</span>
-                            </div>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Stop ID #${escapeHtml(stop.locid)}</p>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            ${uniqueRoutes.length === 0
-                                ? '<span class="text-[11px] text-slate-400">No route tags</span>'
-                                : uniqueRoutes.map((rt) => {
-                                    const alreadyTracked = state.trimetRoutes.some((r) => r.route === rt);
-                                    return `
-                                        <button type="button" onclick="quickTrackRouteFromStop('${escapeHtml(rt)}', '${escapeHtml(stop.desc || '')}')" class="px-2 py-0.5 rounded-md text-[11px] font-bold transition ${alreadyTracked ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-white hover:bg-sjcc-navy hover:text-white text-sjcc-navy border border-slate-300'}">
-                                            ${alreadyTracked ? '✓ ' : '+ '}${escapeHtml(rt)}
-                                        </button>
-                                    `;
-                                }).join('')
-                            }
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        async function refreshTrimetRoutes(requestLocationIfMissing = false) {
-            const updatedEl = document.getElementById('trimet-last-updated');
-            const noteEl = document.getElementById('trimet-status-note');
-            if (state.trimetRoutes.length === 0) {
-                renderTrimetTracker();
-                return;
-            }
-            if (!state.trimetUserCoords && requestLocationIfMissing) {
-                locateUserForTrimet(true);
-                return;
-            }
-            if (!state.trimetUserCoords) {
-                renderTrimetTracker();
-                return;
-            }
-
-            if (state.trimetNearbyStops.length === 0) {
-                fetchSuggestedTrimetStops();
-            }
-
-            state.trimetLoading = true;
-            state.trimetError = '';
-            renderTrimetTracker();
+        window.refreshTrimetRoutes = async function() {
+            const input = document.getElementById('trimet-stop-input');
+            const stopId = (input?.value || state.trimetStopId || '8340').trim();
+            state.trimetStopId = stopId;
+            const container = document.getElementById('trimet-arrivals-container');
+            if (container) container.innerHTML = '<p class="text-sm text-slate-500">Loading live arrivals...</p>';
 
             try {
-                const { lat, lon } = state.trimetUserCoords;
-                const appId = encodeURIComponent(TRIMET_DEFAULT_APP_ID);
-                const stopsUrls = [
-                    `https://developer.trimet.org/ws/V1/stops?ll=${lon},${lat}&meters=1600&appId=${appId}&json=true`,
-                    `https://maps.trimet.org/ws/V1/stops?ll=${lon},${lat}&meters=1600&appId=${appId}&json=true`
-                ];
-                const stopsData = await fetchTrimetJson(stopsUrls, 'Stops lookup');
-                const allStops = stopsData?.resultSet?.location || [];
-
-                const locIdsToFetch = new Set();
-                state.trimetRoutes.forEach(({ route }) => {
-                    const matching = allStops
-                        .filter((stop) => {
-                            const routes = stop.route || [];
-                            return routes.some((r) => String(r.route || '').toUpperCase() === route);
-                        })
-                        .map((stop) => ({
-                            ...stop,
-                            distanceMeters: Math.round(haversineMeters(lat, lon, stop.lat, stop.lng))
-                        }))
-                        .sort((a, b) => a.distanceMeters - b.distanceMeters)
-                        .slice(0, 2);
-
-                    state.trimetClosestStops[route] = matching;
-                    matching.forEach((s) => locIdsToFetch.add(s.locid));
-                });
-
-                if (locIdsToFetch.size > 0) {
-                    const ids = Array.from(locIdsToFetch).join(',');
-                    const arrUrls = [
-                        `https://developer.trimet.org/ws/V2/arrivals?locIDs=${encodeURIComponent(ids)}&appID=${appId}&json=true`,
-                        `https://maps.trimet.org/ws/V2/arrivals?locIDs=${encodeURIComponent(ids)}&appID=${appId}&json=true`
-                    ];
-                    const arrData = await fetchTrimetJson(arrUrls, 'Arrivals lookup');
-                    const arrivals = arrData?.resultSet?.arrival || [];
-                    const grouped = {};
-                    arrivals.forEach((a) => {
-                        const key = String(a.locid);
-                        if (!grouped[key]) grouped[key] = [];
-                        grouped[key].push(a);
-                    });
-                    state.trimetArrivals = grouped;
-                }
-                if (noteEl) noteEl.classList.add('hidden');
+                const url = `https://developer.trimet.org/ws/v2/arrivals?locIDs=${encodeURIComponent(stopId)}&appID=${encodeURIComponent(TRIMET_DEFAULT_APP_ID)}&json=true`;
+                const data = await fetchTrimetJson(url);
+                state.trimetArrivals = data?.resultSet?.arrival || [];
+                renderTrimetTracker();
             } catch (err) {
                 console.warn('TriMet fetch error:', err);
-                state.trimetError = err.message || 'Unable to load TriMet arrivals.';
-                if (noteEl) {
-                    noteEl.textContent = `TriMet live API notice: ${state.trimetError}`;
-                    noteEl.classList.remove('hidden');
+                if (container) {
+                    container.innerHTML = `<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm">Could not load TriMet arrivals for stop <strong>${escapeHtml(stopId)}</strong>. Check your connection or CORS settings.</div>`;
                 }
-            } finally {
-                state.trimetLoading = false;
-                if (updatedEl) {
-                    updatedEl.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-                }
-                renderTrimetTracker();
-                lucide.createIcons();
             }
+        };
+
+        window.fetchSuggestedTrimetStops = function() {
+            const target = document.getElementById('trimet-suggested-stops');
+            if (!navigator.geolocation) {
+                showToast('Geolocation is not supported on this device.', 'warning');
+                return;
+            }
+            if (target) target.innerHTML = '<span class="text-xs text-slate-500">Finding nearby stops...</span>';
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    try {
+                        const { latitude, longitude } = pos.coords;
+                        const url = `https://developer.trimet.org/ws/v1/stops?ll=${latitude},${longitude}&meters=1500&json=true&appID=${encodeURIComponent(TRIMET_DEFAULT_APP_ID)}`;
+                        const data = await fetchTrimetJson(url);
+                        const stops = (data?.resultSet?.location || [])
+                            .map((s) => ({ ...s, dist: haversineMeters(latitude, longitude, s.lat, s.lng) }))
+                            .sort((a, b) => a.dist - b.dist)
+                            .slice(0, 5);
+
+                        if (target) {
+                            target.innerHTML = stops.length
+                                ? stops.map((s) => `<button type="button" onclick="document.getElementById('trimet-stop-input').value='${s.locid}'; refreshTrimetRoutes();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition">#${s.locid} ${escapeHtml(s.desc || '')}</button>`).join('')
+                                : '<span class="text-xs text-slate-500">No nearby stops found.</span>';
+                        }
+                    } catch (err) {
+                        if (target) target.innerHTML = '<span class="text-xs text-red-500">Could not load nearby stops.</span>';
+                    }
+                },
+                () => showToast('Location permission denied.', 'warning')
+            );
+        };
+
+        function parseTrimetTime(val) {
+            if (typeof val === 'number') return val;
+            if (typeof val === 'string') {
+                const parsed = Date.parse(val);
+                return Number.isNaN(parsed) ? null : parsed;
+            }
+            return null;
         }
 
         function renderTrimetTracker() {
-            const container = document.getElementById('trimet-routes-container');
+            const container = document.getElementById('trimet-arrivals-container');
             if (!container) return;
-
-            renderSuggestedTrimetStops();
-
-            if (!state.trimetRoutes || state.trimetRoutes.length === 0) {
-                container.innerHTML = emptyStateHtml(
-                    'bus',
-                    'No TriMet routes tracked yet.',
-                    'Search and select a route above—or tap a route pill from Suggested Stops Nearby—to start tracking.'
-                );
+            const arrivals = state.trimetArrivals || [];
+            if (!arrivals.length) {
+                container.innerHTML = '<p class="text-sm text-slate-500">No upcoming arrivals found for this stop.</p>';
                 return;
             }
-
-            if (state.trimetLoading && Object.keys(state.trimetArrivals).length === 0) {
-                container.innerHTML = emptyStateHtml(
-                    'loader',
-                    'Loading live TriMet arrivals...',
-                    'Checking nearby stops and upcoming departures for your tracked routes.'
-                );
-                return;
-            }
-
-            container.innerHTML = state.trimetRoutes.map(({ route, label }) => {
-                const stops = state.trimetClosestStops[route] || [];
-                const stopCardsHtml = stops.length === 0
-                    ? `<p class="text-xs text-slate-500">${state.trimetUserCoords ? 'No nearby stops found within 1.6 km for this route.' : 'Enable location to find the closest stops for this route.'}</p>`
-                    : stops.map((stop) => {
-                        const arrivals = (state.trimetArrivals[String(stop.locid)] || [])
-                            .filter((a) => String(a.route || '').toUpperCase() === route || String(a.shortSign || '').toUpperCase().includes(route))
-                            .slice(0, 3);
-
-                        const arrivalLines = arrivals.length === 0
-                            ? '<div class="text-xs text-slate-400">No upcoming arrivals reported</div>'
-                            : arrivals.map((a) => {
-                                const rawTarget = a.estimated || a.scheduled;
-                                const targetMs = typeof rawTarget === 'number'
-                                    ? rawTarget
-                                    : (rawTarget ? new Date(rawTarget).getTime() : NaN);
-                                const hasValidTime = Number.isFinite(targetMs);
-                                const mins = hasValidTime ? Math.max(0, Math.round((targetMs - Date.now()) / 60000)) : null;
-                                const timeLabel = !hasValidTime
-                                    ? 'Scheduled'
-                                    : (mins === 0 ? 'Due now' : `${mins} min`);
-                                const statusTag = a.estimated ? 'Live' : 'Sched';
-                                return `
-                                    <div class="flex items-center justify-between gap-2 text-xs py-1 border-t border-slate-100 first:border-t-0">
-                                        <span class="text-slate-700 truncate">${escapeHtml(a.shortSign || a.dir || 'Inbound')}</span>
-                                        <span class="font-bold text-sjcc-navy shrink-0">${escapeHtml(timeLabel)} <span class="font-normal text-[10px] ${a.estimated ? 'text-emerald-600' : 'text-slate-400'}">${statusTag}</span></span>
-                                    </div>
-                                `;
-                            }).join('');
-
-                        return `
-                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(stop.desc || `Stop #${stop.locid}`)}</span>
-                                    <span class="text-[11px] font-medium text-slate-500 shrink-0">${stop.distanceMeters} m</span>
-                                </div>
-                                <div>${arrivalLines}</div>
-                            </div>
-                        `;
-                    }).join('');
-
+            const now = Date.now();
+            container.innerHTML = arrivals.slice(0, 12).map((a) => {
+                const estMs = parseTrimetTime(a.estimated);
+                const schMs = parseTrimetTime(a.scheduled);
+                const targetMs = estMs || schMs;
+                const mins = targetMs ? Math.max(0, Math.round((targetMs - now) / 60000)) : null;
+                const statusLabel = estMs ? 'Live' : 'Sched';
+                const countdown = mins === null ? '—' : mins === 0 ? 'Due now' : `${mins} min`;
+                const sign = a.fullSign || a.shortSign || `Route ${a.route}`;
                 return `
-                    <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-                        <div class="flex items-start justify-between gap-3">
-                            <div>
-                                <div class="inline-flex items-center gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-lg bg-sjcc-navy text-white text-xs font-bold">${escapeHtml(route)}</span>
-                                    ${label ? `<span class="text-xs font-medium text-slate-500">${escapeHtml(label)}</span>` : ''}
-                                </div>
-                            </div>
-                            <button type="button" onclick="removeTrimetRoute('${escapeHtml(route)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" title="Remove route">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
+                    <div class="flex items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(sign)}</p>
+                            <p class="text-xs text-slate-500">Route ${escapeHtml(a.route || '')} &bull; ${statusLabel}</p>
                         </div>
-                        <div class="space-y-2">${stopCardsHtml}</div>
-                    </article>
+                        <div class="text-right shrink-0">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg ${estMs ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'} text-xs font-extrabold">${escapeHtml(countdown)}</span>
+                        </div>
+                    </div>
                 `;
             }).join('');
         }
 
-        function emptyStateHtml(icon, title, subtitle) {
-            return `
-                <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
-                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                        <i data-lucide="${icon}" class="w-6 h-6"></i>
+        // ---------- Renderers ----------
+        function renderNotices() {
+            const container = document.getElementById('urgent-ribbon-container');
+            if (!container) return;
+            const styles = {
+                urgent: 'bg-red-600 text-white border-red-700',
+                warning: 'bg-amber-400 text-slate-950 border-amber-500',
+                info: 'bg-blue-600 text-white border-blue-700'
+            };
+            const activeWeather = state.data.weatherAlerts || [];
+            const activeNotices = (state.data.notices || []).filter((n) => n.active !== false);
+
+            const weatherHtml = activeWeather.map((w) => `
+                <div class="${styles[w.severity] || styles.urgent} border-b px-4 py-2.5 text-sm font-medium">
+                    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2 text-center">
+                        <i data-lucide="cloud-lightning" class="w-4 h-4 shrink-0"></i>
+                        <span>${escapeHtml(w.message || '')}</span>
                     </div>
-                    <h3 class="text-base font-bold text-slate-800">${escapeHtml(title)}</h3>
-                    <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">${escapeHtml(subtitle)}</p>
+                </div>
+            `).join('');
+
+            const noticesHtml = activeNotices.map((n) => `
+                <div class="${styles[n.severity] || styles.urgent} border-b px-4 py-2.5 text-sm font-medium">
+                    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2 text-center">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span>${escapeHtml(n.message || '')}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = weatherHtml + noticesHtml;
+            const stat = document.getElementById('stat-notices');
+            if (stat) stat.textContent = String(activeWeather.length + activeNotices.length);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function renderSchedules() {
+            const list = state.data.schedules || [];
+
+            const card = (s) => `
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-sm font-bold text-slate-900">${escapeHtml(s.title || 'Schedule Block')}</h4>
+                        <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[11px] font-bold">${escapeHtml(s.day || 'Daily')}</span>
+                    </div>
+                    <p class="text-xs font-semibold text-sjcc-navy">${escapeHtml([s.startTime, s.endTime].filter(Boolean).join(' – ') || 'Time TBA')}</p>
+                    ${s.location ? `<p class="text-xs text-slate-500">${escapeHtml(s.location)}</p>` : ''}
                 </div>
             `;
+
+            const main = document.getElementById('schedules-list');
+            if (main) main.innerHTML = list.length ? list.map(card).join('') : '<p class="text-sm text-slate-500">No schedule blocks posted yet.</p>';
+            const ov = document.getElementById('overview-schedules-list');
+            if (ov) ov.innerHTML = list.length ? list.slice(0, 4).map(card).join('') : '<p class="text-sm text-slate-500">No schedule blocks posted yet.</p>';
         }
 
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const colors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-red-600 text-white',
-                warning: 'bg-amber-500 text-slate-950',
-                info: 'bg-sjcc-navy text-white'
-            };
-            const el = document.createElement('div');
-            el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium pointer-events-auto animate-slide-down`;
-            el.textContent = message;
-            container.appendChild(el);
-            setTimeout(() => el.remove(), 3500);
+        function renderEvents() {
+            const list = state.data.events || [];
+            const stat = document.getElementById('stat-events');
+            if (stat) stat.textContent = String(list.length);
+
+            const card = (e) => `
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+                    <h4 class="text-sm font-bold text-slate-900">${escapeHtml(e.title || 'Event')}</h4>
+                    <p class="text-xs font-semibold text-emerald-700">${escapeHtml([e.date, e.time].filter(Boolean).join(' • ') || 'Date TBA')}</p>
+                    ${e.location ? `<p class="text-xs text-slate-500">${escapeHtml(e.location)}</p>` : ''}
+                    ${e.description ? `<p class="text-xs text-slate-600 pt-1">${escapeHtml(e.description)}</p>` : ''}
+                </div>
+            `;
+
+            const main = document.getElementById('events-list');
+            if (main) main.innerHTML = list.length ? list.map(card).join('') : '<p class="text-sm text-slate-500">No upcoming events posted yet.</p>';
+            const ov = document.getElementById('overview-events-list');
+            if (ov) ov.innerHTML = list.length ? list.slice(0, 4).map(card).join('') : '<p class="text-sm text-slate-500">No upcoming events posted yet.</p>';
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            // Apply saved light/dark theme immediately
-            applyTheme(getSavedTheme());
-            // Default the Schedules filter dropdown to today's day of the week
-            const scheduleFilter = document.getElementById('schedule-day-filter');
-            if (scheduleFilter) {
-                const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-                scheduleFilter.value = days[new Date().getDay()];
-            }
-            updateAlertsButtonUI();
-            renderSettingsView();
-            switchTab('calendar');
-            initFirebase();
-            fetchSevereWeatherAlerts();
-            setInterval(fetchSevereWeatherAlerts, WEATHER_POLL_INTERVAL_MS);
+        window.renderStaff = function() {
+            const main = document.getElementById('staff-list');
+            if (!main) return;
+            const q = (document.getElementById('staff-search')?.value || '').trim().toLowerCase();
+            const list = (state.data.staff || []).filter((s) =>
+                !q || `${s.name || ''} ${s.role || ''} ${s.department || ''}`.toLowerCase().includes(q)
+            );
+            main.innerHTML = list.length ? list.map((s) => `
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+                    <h4 class="text-sm font-bold text-slate-900">${escapeHtml(s.name || 'Staff Member')}</h4>
+                    <p class="text-xs font-semibold text-sjcc-navy">${escapeHtml(s.role || '')}</p>
+                    ${s.department ? `<p class="text-xs text-slate-500">${escapeHtml(s.department)}</p>` : ''}
+                    ${s.phone ? `<p class="text-xs text-slate-600">${escapeHtml(s.phone)}</p>` : ''}
+                    ${s.email ? `<p class="text-xs text-blue-600 break-all">${escapeHtml(s.email)}</p>` : ''}
+                </div>
+            `).join('') : '<p class="text-sm text-slate-500">No staff entries found.</p>';
+        };
+
+        function renderResources() {
+            const main = document.getElementById('resources-list');
+            if (!main) return;
+            const list = state.data.resources || [];
+            main.innerHTML = list.length ? list.map((r) => `
+                <a href="${escapeHtml(r.url || '#')}" target="_blank" rel="noopener noreferrer" class="block p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-sjcc-navy transition space-y-1">
+                    <h4 class="text-sm font-bold text-slate-900">${escapeHtml(r.title || 'Resource')}</h4>
+                    ${r.category ? `<span class="inline-block px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[10px] font-bold uppercase">${escapeHtml(r.category)}</span>` : ''}
+                    ${r.description ? `<p class="text-xs text-slate-600 pt-1">${escapeHtml(r.description)}</p>` : ''}
+                </a>
+            `).join('') : '<p class="text-sm text-slate-500">No resources posted yet.</p>';
+        }
+
+        function renderAll() {
+            renderNotices();
+            renderSchedules();
+            renderEvents();
+            window.renderStaff();
+            renderResources();
             renderTrimetTracker();
-            refreshTrimetRoutes(false);
-            lucide.createIcons();
+            if (state.activeTab === 'settings') renderSettingsView();
+            if (state.activeTab === 'admin') renderAdminSubView();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        // ---------- Navigation ----------
+        window.switchTab = function(tabName) {
+            state.activeTab = tabName;
+            document.querySelectorAll('.tab-view').forEach((el) => {
+                el.classList.toggle('hidden', el.id !== `tab-${tabName}`);
+            });
+            document.querySelectorAll('.nav-tab').forEach((btn) => {
+                const active = btn.dataset.tab === tabName;
+                btn.classList.toggle('bg-white/15', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('text-slate-300', !active);
+            });
+            if (tabName === 'settings') renderSettingsView();
+            if (tabName === 'admin') renderAdminSubView();
+            if (tabName === 'trimet' && !state.trimetArrivals.length) refreshTrimetRoutes();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        };
+
+        window.switchAdminSubTab = function(subTab) {
+            state.activeAdminTab = subTab;
+            renderAdminSubView();
+        };
+
+        // ---------- Admin Panel & CRUD ----------
+        function renderAdminSubView() {
+            const container = document.getElementById('admin-subview-container');
+            if (!container) return;
+
+            document.querySelectorAll('.admin-subtab').forEach((btn) => {
+                const active = btn.dataset.admintab === state.activeAdminTab;
+                btn.classList.toggle('border-sjcc-navy', active);
+                btn.classList.toggle('text-sjcc-navy', active);
+                btn.classList.toggle('border-transparent', !active);
+                btn.classList.toggle('text-slate-500', !active);
+            });
+
+            const tab = state.activeAdminTab;
+            const list = state.data[tab] || [];
+
+            const extraBtn = tab === 'notices'
+                ? `<button type="button" onclick="scrapeAndPostWeatherWarnings()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-semibold transition shadow-sm"><i data-lucide="cloud-lightning" class="w-4 h-4"></i> Scrape &amp; Post Weather Warnings</button>`
+                : '';
+
+            const rows = list.length === 0
+                ? `<p class="text-sm text-slate-500 py-6 text-center">No ${escapeHtml(tab)} records yet.</p>`
+                : list.map((item) => {
+                    const label = item.message || item.title || item.name || 'Item';
+                    const sub = [item.severity, item.day, item.startTime, item.date, item.role, item.category].filter(Boolean).join(' • ');
+                    return `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+                            <div class="min-w-0 space-y-0.5">
+                                <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(label)}</p>
+                                ${sub ? `<p class="text-xs text-slate-500">${escapeHtml(sub)}</p>` : ''}
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${tab === 'notices' ? `<button type="button" onclick="toggleNoticeActive('${item.id}', ${item.active === false})" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold ${item.active === false ? 'text-slate-500' : 'text-emerald-700 bg-emerald-50'}">${item.active === false ? 'Activate' : 'Active'}</button>` : ''}
+                                <button type="button" onclick="openCrudModal('${tab}', '${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Edit</button>
+                                <button type="button" onclick="requestDelete('${tab}', '${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            container.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 capitalize">${escapeHtml(tab === 'notices' ? 'Urgent Ribbon Notices' : tab)}</h3>
+                        ${tab === 'notices' ? '<p class="text-xs text-slate-500 mt-0.5">Active weather alerts for Troutdale, OR also auto-scrape every 10 minutes.</p>' : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        ${extraBtn}
+                        <button type="button" onclick="openCrudModal('${tab}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sjcc-navy hover:bg-sjcc-navyDark text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Add
+                        </button>
+                    </div>
+                </div>
+                <div class="space-y-3">${rows}</div>
+            `;
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        const CRUD_SCHEMAS = {
+            notices: [
+                { name: 'message', label: 'Notice Message', type: 'text', required: true },
+                { name: 'severity', label: 'Severity', type: 'select', options: ['urgent', 'warning', 'info'] },
+                { name: 'active', label: 'Active', type: 'checkbox' }
+            ],
+            schedules: [
+                { name: 'title', label: 'Title', type: 'text', required: true },
+                { name: 'day', label: 'Day (e.g. Mon–Fri)', type: 'text' },
+                { name: 'startTime', label: 'Start Time', type: 'text' },
+                { name: 'endTime', label: 'End Time', type: 'text' },
+                { name: 'location', label: 'Location', type: 'text' }
+            ],
+            events: [
+                { name: 'title', label: 'Event Title', type: 'text', required: true },
+                { name: 'date', label: 'Date', type: 'text' },
+                { name: 'time', label: 'Time', type: 'text' },
+                { name: 'location', label: 'Location', type: 'text' },
+                { name: 'description', label: 'Description', type: 'textarea' }
+            ],
+            staff: [
+                { name: 'name', label: 'Full Name', type: 'text', required: true },
+                { name: 'role', label: 'Role / Title', type: 'text' },
+                { name: 'department', label: 'Department', type: 'text' },
+                { name: 'phone', label: 'Phone / Ext', type: 'text' },
+                { name: 'email', label: 'Email', type: 'email' }
+            ],
+            resources: [
+                { name: 'title', label: 'Resource Title', type: 'text', required: true },
+                { name: 'category', label: 'Category', type: 'text' },
+                { name: 'url', label: 'URL', type: 'url', required: true },
+                { name: 'description', label: 'Description', type: 'textarea' }
+            ]
+        };
+
+        window.openCrudModal = function(colName, id = null) {
+            state.crudContext = { collection: colName, id };
+            const schema = CRUD_SCHEMAS[colName] || [];
+            const existing = id ? (state.data[colName] || []).find((x) => x.id === id) || {} : {};
+            const titleEl = document.getElementById('crud-modal-title');
+            if (titleEl) titleEl.textContent = `${id ? 'Edit' : 'Add'} ${colName}`;
+            const fieldsEl = document.getElementById('crud-fields');
+            if (fieldsEl) {
+                fieldsEl.innerHTML = schema.map((f) => {
+                    const val = existing[f.name];
+                    if (f.type === 'select') {
+                        return `<div><label class="block text-xs font-semibold text-slate-600 mb-1">${f.label}</label><select name="${f.name}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">${f.options.map((o) => `<option value="${o}" ${val === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
+                    }
+                    if (f.type === 'checkbox') {
+                        return `<label class="flex items-center gap-2 text-sm font-medium text-slate-700"><input type="checkbox" name="${f.name}" ${val === false ? '' : 'checked'} class="w-4 h-4 accent-sjcc-navy" /> ${f.label}</label>`;
+                    }
+                    if (f.type === 'textarea') {
+                        return `<div><label class="block text-xs font-semibold text-slate-600 mb-1">${f.label}</label><textarea name="${f.name}" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">${escapeHtml(val || '')}</textarea></div>`;
+                    }
+                    return `<div><label class="block text-xs font-semibold text-slate-600 mb-1">${f.label}</label><input type="${f.type}" name="${f.name}" ${f.required ? 'required' : ''} value="${escapeHtml(val || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>`;
+                }).join('');
+            }
+            document.getElementById('crud-modal')?.classList.remove('hidden');
+        };
+
+        window.closeCrudModal = function() {
+            document.getElementById('crud-modal')?.classList.add('hidden');
+        };
+
+        window.handleCrudSubmit = async function(e) {
+            e.preventDefault();
+            const { collection: colName, id } = state.crudContext;
+            if (!colName || !state.db) return;
+            const form = e.target;
+            const schema = CRUD_SCHEMAS[colName] || [];
+            const payload = {};
+            schema.forEach((f) => {
+                if (f.type === 'checkbox') {
+                    payload[f.name] = Boolean(form.elements[f.name]?.checked);
+                } else {
+                    payload[f.name] = (form.elements[f.name]?.value || '').trim();
+                }
+            });
+            try {
+                if (id) {
+                    await updateDoc(doc(state.db, colName, id), payload);
+                    showToast('Updated successfully.', 'success');
+                } else {
+                    payload.createdAt = new Date().toISOString();
+                    await addDoc(collection(state.db, colName), payload);
+                    showToast('Added successfully.', 'success');
+                }
+                closeCrudModal();
+            } catch (err) {
+                console.error('CRUD save failed:', err);
+                showToast('Save failed: ' + (err.message || 'Check permissions'), 'error');
+            }
+        };
+
+        window.toggleNoticeActive = async function(id, nextState) {
+            if (!state.db) return;
+            try {
+                await updateDoc(doc(state.db, 'notices', id), { active: Boolean(nextState) });
+                showToast(`Notice ${nextState ? 'activated' : 'hidden'}.`, 'success');
+            } catch (err) {
+                showToast('Update failed: ' + (err.message || 'Error'), 'error');
+            }
+        };
+
+        window.requestDelete = function(colName, id) {
+            state.deleteContext = { collection: colName, id };
+            document.getElementById('confirm-modal')?.classList.remove('hidden');
+        };
+
+        window.closeConfirmModal = function() {
+            document.getElementById('confirm-modal')?.classList.add('hidden');
+        };
+
+        document.getElementById('confirm-delete-btn')?.addEventListener('click', async () => {
+            const { collection: colName, id } = state.deleteContext;
+            if (!colName || !id || !state.db) return;
+            try {
+                await deleteDoc(doc(state.db, colName, id));
+                showToast('Deleted successfully.', 'success');
+                closeConfirmModal();
+            } catch (err) {
+                showToast('Delete failed: ' + (err.message || 'Error'), 'error');
+            }
         });
+
+        // ---------- Auth ----------
+        window.openLoginModal = function() {
+            if (state.currentAdmin) {
+                switchTab('admin');
+                return;
+            }
+            document.getElementById('login-error')?.classList.add('hidden');
+            document.getElementById('login-modal')?.classList.remove('hidden');
+        };
+
+        window.closeLoginModal = function() {
+            document.getElementById('login-modal')?.classList.add('hidden');
+        };
+
+        window.handleAdminLogin = async function(e) {
+            e.preventDefault();
+            const rawUser = (document.getElementById('login-username')?.value || '').trim();
+            const password = document.getElementById('login-password')?.value || '';
+            const email = rawUser.includes('@') ? rawUser : `${rawUser}@springdale.local`;
+            const errEl = document.getElementById('login-error');
+            try {
+                await signInWithEmailAndPassword(state.auth, email, password);
+                closeLoginModal();
+                showToast('Signed in as Admin.', 'success');
+            } catch (err) {
+                if (errEl) {
+                    errEl.textContent = err.message || 'Invalid credentials.';
+                    errEl.classList.remove('hidden');
+                }
+            }
+        };
+
+        window.handleAdminLogout = async function() {
+            if (!state.auth) return;
+            await signOut(state.auth);
+            showToast('Signed out.', 'info');
+            switchTab('overview');
+        };
+
+        // ---------- Firebase Init ----------
+        async function initFirebase() {
+            try {
+                const { firebaseConfig } = await import("./firebase-config.js");
+                state.app = initializeApp(firebaseConfig);
+                state.db = getFirestore(state.app);
+                state.auth = getAuth(state.app);
+                state.firebaseReady = true;
+
+                onAuthStateChanged(state.auth, async (user) => {
+                    let isAdmin = false;
+                    if (user) {
+                        try {
+                            const roleSnap = await getDoc(doc(state.db, 'roles', user.uid));
+                            isAdmin = roleSnap.exists() && roleSnap.data().admin === true;
+                        } catch (_) {
+                            isAdmin = false;
+                        }
+                    }
+                    state.currentAdmin = isAdmin ? user : null;
+                    document.getElementById('nav-admin-tab')?.classList.toggle('hidden', !isAdmin);
+                    const authBtn = document.getElementById('admin-auth-btn');
+                    if (authBtn) {
+                        authBtn.innerHTML = isAdmin
+                            ? '<i data-lucide="log-out" class="w-4 h-4"></i><span class="hidden sm:inline">Sign Out</span>'
+                            : '<i data-lucide="shield" class="w-4 h-4"></i><span class="hidden sm:inline">Admin</span>';
+                        authBtn.onclick = isAdmin ? window.handleAdminLogout : window.openLoginModal;
+                    }
+                    if (typeof lucide !== 'undefined') lucide.createIcons();
+                });
+
+                const collections = ['notices', 'schedules', 'events', 'staff', 'resources'];
+                collections.forEach((colName) => {
+                    onSnapshot(
+                        collection(state.db, colName),
+                        (snapshot) => {
+                            const items = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+                            state.data[colName] = items;
+
+                            const prefs = getNotificationPreferences();
+                            if (colName === 'notices') {
+                                if (noticesInitialLoadDone && prefs.alerts) {
+                                    items.forEach((n) => {
+                                        if (n.active !== false && !notifiedNoticeIds.has(n.id)) {
+                                            notifiedNoticeIds.add(n.id);
+                                            sendPortalNotification('ALERT • SJCC', n.message || 'New notice posted.');
+                                        }
+                                    });
+                                } else {
+                                    items.forEach((n) => notifiedNoticeIds.add(n.id));
+                                    noticesInitialLoadDone = true;
+                                }
+                            } else if (colName === 'schedules') {
+                                if (schedulesInitialLoadDone && prefs.schedules) {
+                                    items.forEach((s) => {
+                                        if (!notifiedScheduleIds.has(s.id)) {
+                                            notifiedScheduleIds.add(s.id);
+                                            sendPortalNotification('Schedule Updated • SJCC', s.title || 'A schedule block was updated.');
+                                        }
+                                    });
+                                } else {
+                                    items.forEach((s) => notifiedScheduleIds.add(s.id));
+                                    schedulesInitialLoadDone = true;
+                                }
+                            }
+
+                            renderAll();
+                        },
+                        (error) => {
+                            console.warn(`Firestore listener error (${colName}):`, error);
+                        }
+                    );
+                });
+            } catch (err) {
+                console.error('Firebase init failed:', err);
+            }
+        }
+
+        // ---------- Startup ----------
+        applySavedTheme();
+        renderAll();
+        initFirebase();
+        fetchSevereWeatherAlerts();
+        setInterval(fetchSevereWeatherAlerts, 10 * 60 * 1000);
+        if (typeof lucide !== 'undefined') lucide.createIcons();
     </script>
 </body>
 </html>
